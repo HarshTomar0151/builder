@@ -1,0 +1,7 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="20" height="12" viewBox="0 0 20 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Pointer">
+<path id="Cover" d="M18 1.49012e-08H2V2.4H18V1.49012e-08Z" fill="white"/>
+<path id="Fill" d="M1 1L10 10L19 1H1Z" fill="white"/>
+<path id="Outline" d="M1 1L10 10L19 1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#01A3FE"/>
+</g>
+</svg>
