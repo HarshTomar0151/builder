@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRef, useState } from "react";
 import { Building2, Mail, Phone } from "@/components/ui/Icons";
 import type { Listing, PhotoKind } from "@/lib/types";
@@ -312,7 +313,7 @@ export function ListingRow({
       {/* ---------- info column ---------- */}
       <div className="flex min-w-0 flex-1 flex-col gap-3">
         <div className="flex items-start justify-between gap-3">
-          <h3 className={`truncate text-xl font-bold leading-7 ${project ? "text-brand" : "text-[#0F172A]"}`}>{title}</h3>
+          <Link href="/property" className="min-w-0"><h3 className={`truncate text-xl font-bold leading-7 hover:underline ${project ? "text-brand" : "text-[#0F172A]"}`}>{title}</h3></Link>
           <div className="flex shrink-0 items-center gap-2 text-xs font-bold">
             <button aria-label="Share" className="grid h-8 w-8 place-items-center rounded-full border border-[#E2E8F0] transition duration-150 hover:bg-[#F8FAFC] active:scale-90">
               <Fi name="share" size={16} />
@@ -381,7 +382,24 @@ export function ListingRow({
  * Split card (Figma 448 wide): photo 230 high, info padding 20 / gap 14.
  * Used in Split view and (scaled to 0.62) as the map hover card.
  */
-export function ListingSplit({ l, onLike, popup }: { l: Listing; onLike: () => void; popup?: boolean }) {
+export function ListingSplit({
+  l,
+  onLike,
+  popup,
+  card,
+  centerLabel,
+  centerDist,
+  officeText = "my office",
+}: {
+  l: Listing;
+  onLike: () => void;
+  popup?: boolean;
+  /** Home / Similar-listings card: map button bottom-left, comments chip centred */
+  card?: boolean;
+  centerLabel?: string;
+  centerDist?: string;
+  officeText?: string;
+}) {
   const { centers, centerId, setCenterId } = usePlaces();
   const center = centers.find((c) => c.id === centerId) ?? centers[0];
   const [flipped, setFlipped] = useState(false);
@@ -405,8 +423,8 @@ export function ListingSplit({ l, onLike, popup }: { l: Listing; onLike: () => v
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/figma/1b78b1677ade5599.png" alt="" className={`${popup ? "h-8 w-8" : "h-9 w-9"} rounded-full object-cover`} />
             <span className="text-xs leading-[18px]">
-              <span className="block font-bold text-[#1E293B]">{caps(center.name)}</span>
-              <span className="block font-normal text-[#475569]">{center.dist}</span>
+              <span className="block font-bold text-[#1E293B]">{centerLabel ?? caps(center.name)}</span>
+              <span className="block font-normal text-[#475569]">{centerDist ?? center.dist}</span>
             </span>
             <Fi name="chevronDownSm" size={10} />
           </button>
@@ -417,7 +435,12 @@ export function ListingSplit({ l, onLike, popup }: { l: Listing; onLike: () => v
                   <Fi name="eyeSm" size={16} /> Viewed
                 </span>
               )}
-              <span onMouseEnter={cm.bind.onMouseEnter} onMouseLeave={cm.bind.onMouseLeave} className="absolute bottom-3 left-3.5 flex items-center whitespace-nowrap rounded-full bg-white px-[6px] py-1 text-xs font-bold leading-[18px] text-[#0F172A] shadow-[0_1.24px_4.96px_rgba(0,0,0,.15)]">
+              {card && !flipped && (
+                <button aria-label="Show map" onClick={() => setFlipped(true)} className="absolute bottom-3 left-3 grid h-[38px] w-[38px] place-items-center rounded-full bg-white shadow transition hover:scale-105 active:scale-95">
+                  <Fi name="mapSm" size={20} />
+                </button>
+              )}
+              <span onMouseEnter={cm.bind.onMouseEnter} onMouseLeave={cm.bind.onMouseLeave} className={`absolute bottom-3 flex items-center whitespace-nowrap rounded-full bg-white px-[6px] py-1 ${card ? "left-1/2 -translate-x-1/2" : "left-3.5"} text-xs font-bold leading-[18px] text-[#0F172A] shadow-[0_1.24px_4.96px_rgba(0,0,0,.15)]`}>
                 {l.comments} comments · ★ {l.rating.toFixed(1)}
               </span>
               {!flipped && (
@@ -463,7 +486,7 @@ export function ListingSplit({ l, onLike, popup }: { l: Listing; onLike: () => v
 
       <div className="flex flex-col gap-[14px] p-5">
         <div className="flex items-center justify-between">
-          <h3 className="truncate text-xl font-bold leading-7 text-[#0F172A]">{l.title}</h3>
+          <Link href="/property" className="min-w-0"><h3 className="truncate text-xl font-bold leading-7 text-[#0F172A] hover:underline">{l.title}</h3></Link>
           <div className="flex items-center gap-2">
             <button aria-label="Share" className={`grid h-9 w-9 place-items-center rounded-full transition duration-150 hover:bg-[#F1F5F9] active:scale-90 ${popup ? "border border-[#E7E7E7] bg-white" : ""}`}>
               <Fi name="shareSm" size={18} />
@@ -478,7 +501,7 @@ export function ListingSplit({ l, onLike, popup }: { l: Listing; onLike: () => v
         </div>
         <div className="-mt-1 text-sm leading-5">
           <span className="font-bold text-brand">{l.address}</span>
-          <span className="font-medium text-[#475569]"> · {l.distanceKm} km from my office</span>
+          <span className="font-medium text-[#475569]"> · {l.distanceKm < 1 ? `${Math.round(l.distanceKm * 1000)} m` : `${l.distanceKm} km`} from {officeText}</span>
         </div>
         <div className="flex items-center gap-6 rounded-lg border border-[#E7E7E7] px-[18px] py-3 text-sm font-medium leading-5 text-[#1E293B]">
           <span className="flex items-center gap-2"><Fi name="roomsSm" size={18} /> {l.rooms} rooms</span>

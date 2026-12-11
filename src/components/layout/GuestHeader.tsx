@@ -5,34 +5,41 @@ import { Fi } from "../ui/Fi";
 export function GuestHeader({
   onSignIn,
   onRegister,
+  onMenu,
+  home,
 }: {
   onSignIn?: () => void;
   onRegister?: () => void;
+  /** home variant: hamburger opens "My searches", no help button, 28px wordmark */
+  onMenu?: () => void;
+  home?: boolean;
 }) {
   return (
     <header className="absolute inset-x-0 top-0 z-20 text-white">
       <div className="mx-auto max-w-[1100px] px-6 pt-8 lg:px-0">
         {/* top row */}
         <div className="flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-4">
-            <span className="grid h-10 w-10 place-items-center rounded-full bg-white text-[#0f172a]">
+          <div className="flex items-center gap-4">
+            <button aria-label="Menu" onClick={onMenu} className="grid h-10 w-10 place-items-center rounded-full bg-white text-[#0f172a] transition hover:scale-105 active:scale-95">
               <Fi name="menu" size={20} />
-            </span>
-            <span className="text-xl font-bold leading-7">LifeMatch</span>
-          </Link>
+            </button>
+            <Link href="/" className={`font-bold ${home ? "text-[28px] leading-9" : "text-xl leading-7"}`}>LifeMatch</Link>
+          </div>
 
           <div className="flex items-center gap-3 text-sm font-medium leading-5">
             {/* Badge Text: 117x40, pill, bg white 14%, px 14, gap 8 */}
             <button className="flex h-10 items-center gap-2 rounded-full bg-white/[0.14] px-[14px]">
               <Fi name="globe" size={16} /> Eng | USD
             </button>
-            <button
-              aria-label="Help"
-              className="grid h-10 w-10 place-items-center rounded-full bg-white/[0.14]"
-            >
-              <Fi name="help" size={20} />
-            </button>
-            <span className="px-1">List your property</span>
+            {!home && (
+              <button
+                aria-label="Help"
+                className="grid h-10 w-10 place-items-center rounded-full bg-white/[0.14]"
+              >
+                <Fi name="help" size={20} />
+              </button>
+            )}
+            <span className={`px-1 ${home ? "font-bold" : ""}`}>List your property</span>
             {/* Hdr Register: 99x42, pill, 1px white border, py 12 px 24 */}
             <button
               onClick={onRegister}

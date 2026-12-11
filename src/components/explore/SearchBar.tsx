@@ -26,6 +26,8 @@ interface Props {
   onCity: (c: string) => void;
   onSearch: () => void;
   floating?: boolean;
+  /** Home variant: 3px #10D1FC border with glow */
+  home?: boolean;
 }
 
 type Open = null | "stay" | "mode" | "center" | "radius" | "city";
@@ -68,7 +70,9 @@ export function SearchBar(p: Props) {
   return (
     <div
       ref={ref}
-      className={`relative mx-auto flex h-[89px] w-full max-w-[1100px] items-stretch rounded-3xl border-2 border-brand bg-white px-6 py-2 shadow-lg ${
+      className={`relative mx-auto flex h-[89px] w-full max-w-[1100px] items-stretch rounded-3xl bg-white px-6 py-2 ${
+        p.home ? "lm-home-search border-[3px] border-[#10D1FC] shadow-[0_0_18px_#10D1FC]" : "border-2 border-brand shadow-lg"
+      } ${
         p.floating ? "" : "-mt-9"
       }`}
     >

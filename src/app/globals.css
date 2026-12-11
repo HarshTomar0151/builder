@@ -85,3 +85,16 @@ input[type="range"].lm-range::-moz-range-thumb {
 @media (prefers-reduced-motion: reduce) {
   .lm-pop, .lm-heart-ring, .lm-spark { animation: none; }
 }
+
+/* thin blue scrollbar (property gallery thumbnails) */
+.lm-scroll { scrollbar-width: thin; scrollbar-color: #01a3fe #ebfeff; }
+.lm-scroll::-webkit-scrollbar { width: 6px; }
+.lm-scroll::-webkit-scrollbar-track { background: #ebfeff; border-radius: 3px; }
+.lm-scroll::-webkit-scrollbar-thumb { background: #01a3fe; border-radius: 3px; }
+
+.lm-home-search .border-brand { border-color: #10D1FC; }
+
+@keyframes lm-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
