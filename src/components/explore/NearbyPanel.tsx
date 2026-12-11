@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import type { NearbyPlace } from "@/lib/types";
 import { Fi, FiMask, type FiName } from "../ui/Fi";
 import { usePlaces } from "@/lib/places-context";
@@ -48,8 +47,7 @@ function DistanceRow({ d }: { d: string }) {
 
 /** Figma "Locations nearby": 255 wide, radius 8, border #E7E7E7, bg #F8FAFC, padding 18 */
 export function NearbyPanel({ places }: { places: NearbyPlace[] }) {
-  const router = useRouter();
-  const { openAdd, openCategories, openClosest } = usePlaces();
+  const { openAdd, openCategories, openClosest, openSelect, openDetails } = usePlaces();
   const saved = places.find((p) => p.icon === "university");
   const rest = places.filter((p) => p.icon !== "university");
 
@@ -57,11 +55,11 @@ export function NearbyPanel({ places }: { places: NearbyPlace[] }) {
     <aside className="relative h-[293px] w-[255px] shrink-0 rounded-lg border border-[#E7E7E7] bg-[#F8FAFC] p-[18px] [&:has(img)]:bg-[#FBFDFF]">
       <div className="text-xs font-bold leading-[18px] text-[#64748B]">Locations nearby</div>
 
-      <EditBtn label="Edit saved places" top={50} onClick={() => router.push("/lifemap")} />
+      <EditBtn label="Edit saved places" top={50} onClick={() => openSelect(!saved)} />
       <EditBtn label="Change categories" top={98} onClick={openCategories} />
 
       {saved ? (
-        <div className="mt-3 flex items-center gap-2 pr-10">
+        <div role="button" tabIndex={0} onClick={() => openDetails("university")} onKeyDown={(e) => e.key === "Enter" && openDetails("university")} className="mt-3 flex cursor-pointer items-center gap-2 pr-10 transition hover:opacity-80">
           <span className="grid h-4 w-4 shrink-0 place-items-center rounded-full bg-[#F59E0B]">
             <Fi name="star" size={9} />
           </span>

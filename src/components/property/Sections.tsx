@@ -97,7 +97,7 @@ export function Overview({ variant = "rent" }: { variant?: Variant }) {
                 <Pi name="phone-agent.svg" size={20} /> Call
               </button>
             </div>
-            <button className="mx-auto flex items-center gap-2.5 text-xl font-bold leading-7 text-[#01A3FE] hover:underline">
+            <button onClick={() => openDialog("agent")} className="mx-auto flex items-center gap-2.5 text-xl font-bold leading-7 text-[#01A3FE] hover:underline">
               View complete profile <Pi name="chev-link.svg" size={18} />
             </button>
           </>

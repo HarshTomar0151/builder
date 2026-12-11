@@ -5,6 +5,7 @@ import { landmarks, places } from "@/lib/property-data";
 import { Toggle } from "../ui/Toggle";
 import { H } from "./Sections";
 import { Pi } from "./Pi";
+import { usePlaces } from "@/lib/places-context";
 
 const RADII = ["500 m", "1 km", "2 km", "5 km"];
 
@@ -18,6 +19,7 @@ function Badge({ mode, children }: { mode: "walk" | "drive"; children: React.Rea
 
 /** Figma "Nearby locations": places panel (CARD) + map 539 x 542.6 (radius 22). */
 export function NearbySection({ project }: { project?: boolean }) {
+  const { openBigMap, openAdd, openDetails } = usePlaces();
   const subject = project ? "project" : "property";
   const [tab, setTab] = useState<"mine" | "landmarks">("mine");
   const [open, setOpen] = useState<string | null>(null);
@@ -29,7 +31,7 @@ export function NearbySection({ project }: { project?: boolean }) {
   return (
     <div className="flex flex-col gap-5">
       <H>Nearby locations</H>
-      <button className="-mt-3 flex w-fit items-center gap-2.5 text-sm font-medium leading-5 text-[#01A3FE] hover:underline">
+      <button onClick={() => openBigMap({ variant: "big" })} className="-mt-3 flex w-fit items-center gap-2.5 text-sm font-medium leading-5 text-[#01A3FE] hover:underline">
         Show big map <Pi name="chev-link.svg" size={18} />
       </button>
 
@@ -47,7 +49,7 @@ export function NearbySection({ project }: { project?: boolean }) {
 
           {tab === "mine" ? (
             <>
-              <button className="flex items-center gap-2 px-5 pb-2.5 pt-4 text-sm font-medium leading-5 text-[#01A3FE] hover:underline">
+              <button onClick={openAdd} className="flex items-center gap-2 px-5 pb-2.5 pt-4 text-sm font-medium leading-5 text-[#01A3FE] hover:underline">
                 <Pi name="plus.svg" size={20} /> Add new
               </button>
               <div className="flex flex-col gap-3 px-4 pb-4">
@@ -118,6 +120,7 @@ export function NearbySection({ project }: { project?: boolean }) {
                 aria-label={p.name}
                 onMouseEnter={() => setActive(p.id)}
                 onMouseLeave={() => setActive(null)}
+                onClick={() => openDetails(p.id)}
                 className={`absolute h-16 w-16 rounded-full border-4 bg-cover bg-center shadow-md transition-transform ${active === p.id ? "z-10 scale-110" : ""}`}
                 style={{ left: p.pin.x, top: p.pin.y, borderColor: p.ring, backgroundImage: `url(/figma/property/${p.photo})` }}
               />

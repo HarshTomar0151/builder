@@ -5,11 +5,13 @@ import { galleryPhotos, thumbs } from "@/lib/property-data";
 import { openDialog } from "./Dialogs";
 import { Pi } from "./Pi";
 import { PhotoViewer } from "./PhotoViewer";
+import { usePlaces } from "@/lib/places-context";
 
 const idxOf = (img: string) => Math.max(0, galleryPhotos.findIndex((p) => p.endsWith(`/${img}.png`)));
 
 /** Figma "Gallery" 1100x500: main photo 676x500 (radius 24) + scrolling thumbnail grid 408x500. */
 export function Gallery({ onMap, project }: { onMap?: () => void; project?: boolean }) {
+  const { openBigMap } = usePlaces();
   const [i, setI] = useState(0);
   const [viewer, setViewer] = useState(false);
   const n = galleryPhotos.length;
@@ -29,7 +31,7 @@ export function Gallery({ onMap, project }: { onMap?: () => void; project?: bool
         <div className="absolute left-6 top-6 flex flex-col gap-3">
           {!project && <button aria-label="Agency and fees" className={roundBtn}><Pi name="agency-fees.svg" size={21.7} /></button>}
           {!project && <button aria-label="Roommates" onClick={() => openDialog("shared")} className={roundBtn}><Pi name="users.svg" size={22} /></button>}
-          <button aria-label="Show map" onClick={onMap} className={roundBtn}><Pi name="map.svg" size={22} /></button>
+          <button aria-label="Show map" onClick={onMap ?? (() => openBigMap({ variant: "surroundings" }))} className={roundBtn}><Pi name="map.svg" size={22} /></button>
         </div>
         <Pi name="photo-indicator.svg" w={8} h={99} className="absolute left-[44px] top-[200px]" />
         <span className="absolute bottom-[26px] left-6 flex items-center gap-2 rounded-full bg-white py-2 pl-3 pr-3.5 text-sm font-medium leading-5 text-[#1E293B]">

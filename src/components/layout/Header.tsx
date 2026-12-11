@@ -2,17 +2,18 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
-import { Fi, type FiName } from "../ui/Fi";
+import { Fi, FiMask, type FiName } from "../ui/Fi";
 import { NotificationsDropdown } from "./NotificationsDropdown";
 import { GuestHeader } from "./GuestHeader";
 import { useClickOutside } from "../ui/useClickOutside";
 import { currencies, languages } from "@/lib/places";
+import { WeNotifications } from "@/components/wesearch/WeNotifications";
 
 interface Props {
   /** "guest" = before login, transparent over the hero image */
   variant?: "app" | "guest";
   /** which nav item gets the gradient pill */
-  active?: "explore" | "lifemap";
+  active?: "explore" | "lifemap" | "wesearch";
   /** My LifeMap uses a shorter (176px) hero */
   compact?: boolean;
   onSignIn?: () => void;
@@ -39,17 +40,22 @@ function NavItem({
 }) {
   if (active) {
     return (
-      <Link href={href} className="rounded-full p-[1.24px]" style={{ background: pillBg }}>
+      <Link href={href} className="relative rounded-full p-[1.24px]" style={{ background: pillBg }}>
         <span className="flex h-[44.5px] items-center gap-3 rounded-full px-5 font-medium" style={{ background: pillFill }}>
           <Fi name={icon} size={size} />
           {children}
         </span>
+        {badge && (
+          <span className="absolute -right-1 -top-2 grid h-[18px] min-w-[18px] place-items-center rounded-full border border-white bg-[#EF4444] px-1 text-[10px] font-bold leading-none">
+            {badge}
+          </span>
+        )}
       </Link>
     );
   }
   return (
     <Link href={href} className="relative flex items-center gap-2 font-normal">
-      <Fi name={icon} size={size} /> {children}
+      {icon === "search" ? <FiMask name="search" size={size} color="#fff" /> : <Fi name={icon} size={size} />} {children}
       {badge && (
         <span className="absolute -right-3 -top-2.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#EF4444] px-1 text-[10px] font-bold leading-none">
           {badge}
@@ -159,7 +165,7 @@ export function Header({ variant = "app", active = "explore", compact, onSignIn,
                   4
                 </span>
               </button>
-              {open && <NotificationsDropdown />}
+              {open && active !== "wesearch" && <NotificationsDropdown />}
             </div>
             <button className="relative flex h-10 items-center gap-2 rounded-full bg-white/[0.14] px-[14px] leading-none hover:bg-white/20">
               <Fi name="myAds" size={18} /> My ads
@@ -195,11 +201,14 @@ export function Header({ variant = "app", active = "explore", compact, onSignIn,
         </div>
 
         {/* nav row */}
-        <nav className="mt-[14px] flex items-center gap-6 text-sm leading-5">
+        <nav className="relative mt-[14px] flex items-center gap-6 text-sm leading-5">
+          {open && active === "wesearch" && <WeNotifications onClose={() => setOpen(false)} />}
           <NavItem href="/explore" icon="search" active={active === "explore"}>
             Explore
           </NavItem>
-          <NavItem href="#" icon="heartWhite">My Wishlist</NavItem>
+          <NavItem href="/wesearch" icon="heartWhite" active={active === "wesearch"} badge="3">
+            WeSearch
+          </NavItem>
           <NavItem href="#" icon="sparkles" badge="12">New matches</NavItem>
           <NavItem href="/lifemap" icon="mapWhite" size={18} active={active === "lifemap"}>
             My LifeMap

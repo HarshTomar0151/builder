@@ -91,7 +91,7 @@ export const fi = {
 
 export type FiName = keyof typeof fi;
 
-const url = (n: FiName) => `/figma/${fi[n]}.svg`;
+export const fiUrl = (n: FiName) => `/figma/${fi[n]}.svg`;
 
 /** Plain icon: keeps the colours baked into the Figma SVG. */
 export function Fi({
@@ -108,7 +108,7 @@ export function Fi({
 }) {
   return (
     <img
-      src={url(name)}
+      src={fiUrl(name)}
       alt=""
       width={size}
       height={height ?? size}
@@ -131,7 +131,7 @@ export function FiMask({
   color: string;
   className?: string;
 }) {
-  const m = `url(${url(name)}) center / contain no-repeat`;
+  const m = `url(${fiUrl(name)}) center / contain no-repeat`;
   return (
     <span
       aria-hidden

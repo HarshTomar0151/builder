@@ -230,11 +230,14 @@ export function ListingRow({
   nearby,
   onLike,
   project,
+  bare,
 }: {
   l: Listing;
   nearby: React.ReactNode;
   onLike: () => void;
   project?: Project;
+  /** WeSearch: the border / radius belong to the wrapper that also holds the comments */
+  bare?: boolean;
 }) {
   const noPhoto = project?.photo === "none";
   const startsFlipped = project ? project.photo === "map" : l.photo === "map";
@@ -258,7 +261,7 @@ export function ListingRow({
   const title = project ? project.title : l.title;
 
   return (
-    <article ref={ref} className="relative flex h-[318px] gap-4 rounded-lg border-[0.8px] border-[#E7E7E7] bg-white px-[13px] py-3">
+    <article ref={ref} className={`relative flex h-[318px] gap-4 bg-white px-[13px] py-3 ${bare ? "" : "rounded-lg border-[0.8px] border-[#E7E7E7]"}`}>
       {/* ---------- photo / map ---------- */}
       <div key={flipped ? "back" : "front"} className="lm-flip h-[295px] w-[275px] shrink-0">
         {flipped ? (
@@ -390,9 +393,14 @@ export function ListingSplit({
   centerLabel,
   centerDist,
   officeText = "my office",
+  top,
+  bottom,
 }: {
   l: Listing;
   onLike: () => void;
+  /** WeSearch: "saved by" avatars row above the title / comments block under the agent row */
+  top?: React.ReactNode;
+  bottom?: React.ReactNode;
   popup?: boolean;
   /** Home / Similar-listings card: map button bottom-left, comments chip centred */
   card?: boolean;
@@ -485,6 +493,7 @@ export function ListingSplit({
       </div>
 
       <div className="flex flex-col gap-[14px] p-5">
+        {top}
         <div className="flex items-center justify-between">
           <Link href="/property" className="min-w-0"><h3 className="truncate text-xl font-bold leading-7 text-[#0F172A] hover:underline">{l.title}</h3></Link>
           <div className="flex items-center gap-2">
@@ -519,6 +528,7 @@ export function ListingSplit({
           <AgentBlock l={l} size="sm" />
           <ChatCall joined />
         </div>
+        {bottom}
       </div>
 
       {chip && (

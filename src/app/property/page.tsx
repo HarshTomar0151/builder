@@ -7,13 +7,14 @@ import { Gallery } from "@/components/property/Gallery";
 import { NearbySection } from "@/components/property/NearbySection";
 import { DeveloperAbout, MoreInfo, SimilarProjects, Timeline, UnitsSection } from "@/components/property/ProjectSections";
 import { PropertyHeader } from "@/components/property/PropertyHeader";
+import { PropertyError, PropertyRemoved, PropertySkeleton } from "@/components/property/PropertyStates";
 import { Features, KeyFacts, Overview, Pricing, Rooms, Similar, Source } from "@/components/property/Sections";
 import { StreetWalkSection } from "@/components/property/StreetWalk";
 import { WindowViewSection } from "@/components/property/WindowView";
 import { isVariant } from "@/lib/property-variants";
 
 /** /property?v=rent | sale | short | community | project  (Figma 1.1 – 1.5) */
-export default function PropertyPage({ searchParams }: { searchParams: Promise<{ v?: string }> }) {
+export default function PropertyPage({ searchParams }: { searchParams: Promise<{ v?: string; state?: string }> }) {
   return (
     <Suspense fallback={<div className="min-h-screen bg-white" />}>
       <PropertyContent searchParams={searchParams} />
@@ -21,8 +22,11 @@ export default function PropertyPage({ searchParams }: { searchParams: Promise<{
   );
 }
 
-async function PropertyContent({ searchParams }: { searchParams: Promise<{ v?: string }> }) {
-  const { v } = await searchParams;
+async function PropertyContent({ searchParams }: { searchParams: Promise<{ v?: string; state?: string }> }) {
+  const { v, state } = await searchParams;
+  if (state === "loading") return <PropertySkeleton />;
+  if (state === "removed") return <PropertyRemoved />;
+  if (state === "error") return <PropertyError />;
   const variant = isVariant(v) ? v : "rent";
   const project = variant === "project";
   const sec = "scroll-mt-[200px]";

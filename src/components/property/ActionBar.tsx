@@ -21,7 +21,7 @@ function Bar({ saved, onSave }: { saved: boolean; onSave: () => void }) {
         <span key={String(saved)} className={saved ? "lm-pop" : ""}><Pi name="heart-bar.svg" size={20} /></span>
         {saved ? "Saved" : "Save"}
       </button>
-      <button className={`${btn} border-[1.5px] border-[#E2E8F0] bg-[#F8FAFC] text-[#94A3B8] hover:bg-white`}>
+      <button onClick={() => openDialog("comments")} className={`${btn} border-[1.5px] border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] hover:bg-white`}>
         <Pi name="msg.svg" size={20} /> Comments
       </button>
       <button onClick={() => openDialog("share")} className={`${btn} border-[1.5px] border-brand bg-white text-[#0284D6] hover:bg-[#EBFEFF]`}>
@@ -44,6 +44,13 @@ export function ActionBar() {
   const spacer = useRef<HTMLDivElement>(null);
   const [fixed, setFixed] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [toast, setToast] = useState(false);
+  const toggleSave = () => {
+    setSaved((s) => {
+      if (!s) { setToast(true); setTimeout(() => setToast(false), 4200); } else setToast(false);
+      return !s;
+    });
+  };
 
   useEffect(() => {
     const check = () => {
@@ -65,16 +72,28 @@ export function ActionBar() {
   return (
     <>
       <div ref={spacer} className="h-[65.6px]">
-        {!fixed && <Bar saved={saved} onSave={() => setSaved((s) => !s)} />}
+        {!fixed && <Bar saved={saved} onSave={toggleSave} />}
       </div>
       {fixed && (
         <div className="fixed inset-x-0 bottom-0 z-30 px-0 shadow-[0_-6px_20px_rgba(15,23,41,.12)]">
           <div className="bg-[#EBFEFF]">
             <div className="mx-auto max-w-[1100px]">
-              <Bar saved={saved} onSave={() => setSaved((s) => !s)} />
+              <Bar saved={saved} onSave={toggleSave} />
             </div>
           </div>
         </div>
+      )}
+      {toast && (
+        <button
+          onClick={() => { setToast(false); openDialog("comments"); }}
+          className="lm-pop fixed left-1/2 top-[150px] z-50 flex -translate-x-1/2 items-center gap-3 rounded-xl bg-[#1E293B] py-3 pl-3.5 pr-5 text-left text-white shadow-[0_8px_24px_rgba(15,23,41,.3)]"
+        >
+          <span className="grid h-6 w-6 place-items-center rounded-full bg-[#22C55E]"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.500l4.500 4.500L19 7.500" /></svg></span>
+          <span>
+            <span className="block text-xs font-medium leading-4">Saved to Dream Home</span>
+            <span className="block text-[11px] leading-4 text-white/70">Add your thoughts for the group</span>
+          </span>
+        </button>
       )}
     </>
   );

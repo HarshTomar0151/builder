@@ -82,6 +82,9 @@ interface Props {
   /** top-left overlay (filter chips) */
   overlay?: React.ReactNode;
   popupEnabled?: boolean;
+  /** extra block under the popup card (WeSearch comments) + the extra height it adds, in px (after the 0.62 scale) */
+  popupBottom?: React.ReactNode;
+  popupExtraH?: number;
   onLike: (id: string) => void;
 }
 
@@ -94,6 +97,8 @@ export function MapPanel({
   onShowList,
   overlay,
   popupEnabled = false,
+  popupBottom,
+  popupExtraH = 0,
   onLike,
 }: Props) {
   const box = useRef<HTMLDivElement>(null);
@@ -249,7 +254,7 @@ export function MapPanel({
   }, [active]);
 
   const POP_W = 278; // split card (448) scaled to 0.62
-  const POP_H = 354;
+  const POP_H = 354 + popupExtraH;
   const left = hoverPos ? Math.min(Math.max(8, hoverPos.x - POP_W - 16), Math.max(8, size.w - POP_W - 8)) : 0;
   const top = hoverPos ? Math.min(Math.max(60, hoverPos.y - 150), Math.max(60, size.h - POP_H - 8)) : 0;
 
@@ -281,7 +286,7 @@ export function MapPanel({
         >
           <div style={{ width: POP_W, height: POP_H }} className="rounded-lg shadow-[0_8px_24px_rgba(15,23,41,.22)]">
             <div style={{ width: 448, transform: "scale(0.62)", transformOrigin: "top left" }}>
-              <ListingSplit l={active} popup onLike={() => onLike(active.id)} />
+              <ListingSplit l={active} popup onLike={() => onLike(active.id)} bottom={popupBottom} />
             </div>
           </div>
         </div>
