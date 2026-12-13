@@ -323,7 +323,7 @@ export function ListingRow({
             </button>
             <HeartButton liked={!!l.liked} onClick={onLike} size={16} className="grid h-8 w-8 place-items-center rounded-full border border-[#E2E8F0] hover:bg-[#F8FAFC]" />
             {l.viewed && (
-              <span className="flex h-8 cursor-default items-center gap-1.5 rounded-2xl border border-[#E2E8F0] bg-white transition hover:bg-[#F8FAFC] pl-2.5 pr-3 text-xs font-bold leading-none text-[#0F172A]">
+              <span className="flex h-8 cursor-default items-center gap-1.5 rounded-2xl border border-[#E7E7E7] bg-white transition hover:bg-[#F8FAFC] pl-2.5 pr-3 text-xs font-bold leading-none text-[#0F172A]">
                 <Fi name="eye" size={16} /> Viewed
               </span>
             )}
@@ -363,11 +363,11 @@ export function ListingRow({
 
         <div
           className={`flex items-center justify-between ${
-            project ? "mt-0.5 border-t border-[#E7E7E7] pt-3" : "mt-auto rounded-lg border border-[#E7E7E7] px-[14.6px] py-[11px]"
+            project ? "mt-0.5 border-t border-[#E7E7E7] pt-3" : bare ? "mt-auto border-t border-[#E7E7E7] pt-3" : "mt-auto rounded-lg border border-[#E7E7E7] px-[14.6px] py-[11px]"
           }`}
         >
           <AgentBlock l={l} />
-          <ChatCall />
+          {!bare && <ChatCall />}
         </div>
       </div>
 

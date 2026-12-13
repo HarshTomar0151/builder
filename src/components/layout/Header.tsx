@@ -13,7 +13,7 @@ interface Props {
   /** "guest" = before login, transparent over the hero image */
   variant?: "app" | "guest";
   /** which nav item gets the gradient pill */
-  active?: "explore" | "lifemap" | "wesearch";
+  active?: "explore" | "lifemap" | "wesearch" | "matches" | "account";
   /** My LifeMap uses a shorter (176px) hero */
   compact?: boolean;
   onSignIn?: () => void;
@@ -30,18 +30,21 @@ function NavItem({
   active,
   children,
   badge,
+  solid,
 }: {
   href: string;
   icon: FiName;
   size?: number;
   active?: boolean;
+  /** Profile & Account screens: active pill is a solid brand gradient */
+  solid?: boolean;
   children: React.ReactNode;
   badge?: string;
 }) {
   if (active) {
     return (
       <Link href={href} className="relative rounded-full p-[1.24px]" style={{ background: pillBg }}>
-        <span className="flex h-[44.5px] items-center gap-3 rounded-full px-5 font-medium" style={{ background: pillFill }}>
+        <span className="flex h-[44.5px] items-center gap-3 rounded-full px-5 font-medium" style={{ background: solid ? "linear-gradient(135deg,#10D1FC 0%,#08A1FA 100%)" : pillFill }}>
           <Fi name={icon} size={size} />
           {children}
         </span>
@@ -121,6 +124,8 @@ function LangCurrency({ lang, cur, onApply }: { lang: string; cur: string; onApp
  * content width 1100. Logo row top 38, nav row top 96, search bar overlaps at top 198.
  */
 export function Header({ variant = "app", active = "explore", compact, onSignIn, onRegister }: Props) {
+  /** Figma "04 · Profile & Account" frames label the wishlist link "My Wishlist" and show no badge. */
+  const profileFrame = active === "account" || active === "matches";
   const [open, setOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
   const [lang, setLang] = useState("EN");
@@ -167,10 +172,10 @@ export function Header({ variant = "app", active = "explore", compact, onSignIn,
               </button>
               {open && active !== "wesearch" && <NotificationsDropdown />}
             </div>
-            <button className="relative flex h-10 items-center gap-2 rounded-full bg-white/[0.14] px-[14px] leading-none hover:bg-white/20">
+            <Link href="/my-ads" className="relative flex h-10 items-center gap-2 rounded-full bg-white/[0.14] px-[14px] leading-none hover:bg-white/20">
               <Fi name="myAds" size={18} /> My ads
               <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full border-2 border-white bg-[#EF4444]" />
-            </button>
+            </Link>
             <div ref={langRef} className="relative">
               <button
                 onClick={() => setLangOpen((o) => !o)}
@@ -195,8 +200,10 @@ export function Header({ variant = "app", active = "explore", compact, onSignIn,
               <Fi name="help" size={20} />
             </button>
             <span className="leading-5">List your property</span>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/figma/ad67d24ad849f7c3.png" alt="Profile" className="-my-2 h-14 w-14 rounded-full object-cover ring-2 ring-white/80" />
+            <Link href="/profile" aria-label="Profile" className="-my-2 block">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/figma/ad67d24ad849f7c3.png" alt="Profile" className="h-14 w-14 rounded-full object-cover ring-2 ring-white/80" />
+            </Link>
           </div>
         </div>
 
@@ -206,10 +213,12 @@ export function Header({ variant = "app", active = "explore", compact, onSignIn,
           <NavItem href="/explore" icon="search" active={active === "explore"}>
             Explore
           </NavItem>
-          <NavItem href="/wesearch" icon="heartWhite" active={active === "wesearch"} badge="3">
-            WeSearch
+          <NavItem href="/wesearch" icon="heartWhite" active={active === "wesearch"} badge={profileFrame ? undefined : "3"}>
+            {profileFrame ? "My Wishlist" : "WeSearch"}
           </NavItem>
-          <NavItem href="#" icon="sparkles" badge="12">New matches</NavItem>
+          <NavItem href="/matches" icon="sparkles" badge="12" active={active === "matches"} solid>
+            New matches
+          </NavItem>
           <NavItem href="/lifemap" icon="mapWhite" size={18} active={active === "lifemap"}>
             My LifeMap
           </NavItem>
