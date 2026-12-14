@@ -134,12 +134,17 @@ const circleBtn = "grid place-items-center rounded-full bg-white shadow-sm trans
 /** Wishlist heart with a LinkedIn-style reaction: pop, expanding ring and sparks when liked. */
 function HeartButton({ liked, onClick, size, className }: { liked: boolean; onClick: () => void; size: number; className: string }) {
   const [burst, setBurst] = useState(0);
+  const { notifySaved } = usePlaces();
   return (
     <button
       aria-label="Wishlist"
       aria-pressed={liked}
-      onClick={() => {
-        if (!liked) setBurst((b) => b + 1);
+      onClick={(e) => {
+        if (!liked) {
+          setBurst((b) => b + 1);
+          const r = e.currentTarget.getBoundingClientRect();
+          notifySaved({ x: r.left + r.width / 2, y: r.bottom });
+        }
         onClick();
       }}
       className={`relative transition duration-150 active:scale-90 ${className}`}

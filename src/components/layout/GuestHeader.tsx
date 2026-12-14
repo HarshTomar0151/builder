@@ -75,12 +75,12 @@ export function GuestHeader({
               Explore
             </span>
           </Link>
-          <a href="#" className="flex items-center gap-2 font-normal">
+          <button type="button" onClick={onSignIn} className="flex items-center gap-2 font-normal hover:opacity-80">
             <Fi name="heartWhite" size={21} /> My Wishlist
-          </a>
-          <a href="#" className="flex items-center gap-2 font-normal">
+          </button>
+          <button type="button" onClick={onSignIn} className="flex items-center gap-2 font-normal hover:opacity-80">
             <Fi name="mapWhite" size={18} /> My LifeMap
-          </a>
+          </button>
         </nav>
       </div>
     </header>

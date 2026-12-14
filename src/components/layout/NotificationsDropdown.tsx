@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { Bell, Check, Info } from "@/components/ui/Icons";
 import { notifications as seed } from "@/lib/mock-data";
@@ -61,7 +62,7 @@ export function NotificationsDropdown() {
         ))}
       </ul>
       <div className="flex h-12 items-center justify-between px-5 text-sm">
-        <button className="text-muted hover:text-foreground">Notification settings</button>
+        <Link href="/notification-settings" className="text-muted hover:text-foreground">Notification settings</Link>
         <button className="font-medium text-brand hover:underline">See all notifications</button>
       </div>
     </div>

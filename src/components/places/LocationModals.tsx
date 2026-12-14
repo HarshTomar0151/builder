@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Modal } from "../ui/Modal";
 import { Pi } from "../property/Pi";
 import { AddPlaceModal } from "./AddPlaceModal";
-import type { Place } from "@/lib/places";
+import { closestInfo, type ClosestInfo, type Place } from "@/lib/places";
 
 /* ------------------------------------------------------------------------------------------
  * Figma 9.2 / 9.3 "Saved place" · 9.5 / 9.9 "Select saved locations" · 9.8 "Remove location"
@@ -26,6 +26,26 @@ export function RoundClose({ onClick, className = "" }: { onClick: () => void; c
         <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="#0F172A" strokeWidth="1.6" strokeLinecap="round" />
       </svg>
     </button>
+  );
+}
+
+/* ------------------------------ "Next place" footer (Locations nearby 3.2 / 3.3) ------------------------------ */
+export interface NextNav { label: string; name: string; onPrev: () => void; onNext: () => void }
+
+export function NextFooter({ nav, className = "-mx-6 -mb-2 px-6" }: { nav: NextNav; className?: string }) {
+  return (
+    <div className={`flex items-center justify-between gap-3 border-t border-[#E2E8F0] pt-3 ${className}`}>
+      <button type="button" aria-label="Previous place" onClick={nav.onPrev} className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#F1F5F9] transition hover:bg-[#E2E8F0] active:scale-95">
+        <Pi name="chev-left.svg" size={14} />
+      </button>
+      <div className="min-w-0 flex-1 text-center">
+        <div className="text-xs leading-[15px] text-[#94A3B8]">{nav.label}</div>
+        <div className="truncate text-sm leading-[18px] text-[#0F172A]">{nav.name}</div>
+      </div>
+      <button type="button" aria-label="Next place" onClick={nav.onNext} className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand transition hover:bg-brand-dark active:scale-95">
+        <Pi name="chev-right.svg" size={14} className="brightness-0 invert" />
+      </button>
+    </div>
   );
 }
 
@@ -71,15 +91,16 @@ export function PlaceDetailsModal({
   property = { title: "Private house, The old north", address: "Gordon St 47, Tel Aviv-Yafo" },
   onClose,
   onEdit,
+  nav,
   z,
 }: {
   place: PlaceInfo;
   property?: { title: string; address: string };
   onClose: () => void;
   onEdit?: () => void;
+  nav?: NextNav;
   z?: string;
 }) {
-  const d = derive(place.km);
   const hasPhoto = !!place.photo;
   return (
     <Modal onClose={onClose} z={z} className={`flex w-full max-w-[560px] flex-col gap-4 rounded-3xl p-6 ${SHADOW}`}>
@@ -91,89 +112,100 @@ export function PlaceDetailsModal({
         <RoundClose onClick={onClose} />
       </div>
 
-      <div className="flex flex-col gap-3 rounded-2xl border border-brand p-3">
-        {/* header row */}
-        <div className="flex items-center gap-3">
-          <span className="relative h-12 w-12 shrink-0">
-            {hasPhoto ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={place.photo} alt="" className="h-12 w-12 rounded-full object-cover" />
-            ) : (
-              <span className="block h-12 w-12 rounded-full bg-[#E2E8F0]" />
-            )}
-            {place.cat && (
-              <span className="absolute -bottom-0.5 -right-0.5 grid h-[26px] w-[26px] place-items-center rounded-full border-2 border-white" style={{ background: place.cat.bg }}>
-                <Pi name={place.cat.icon} size={14} />
-              </span>
-            )}
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-sm font-medium leading-5 text-[#0F172A]">{place.name}</span>
-            <span className="block truncate text-xs leading-[18px] text-[#475569]">{place.address}</span>
-          </span>
-          <span className="flex items-center gap-1 rounded-full bg-[#EBFEFF] py-1 pl-2 pr-2.5 text-xs font-bold leading-[18px] text-[#0284D6]">
-            <Pi name={place.mode === "walk" ? "walk-14.png" : "car-badge.svg"} size={14} />
-            {place.min} min · {place.label ?? fmtKm(place.km)}
-          </span>
-        </div>
+      <SavedPlaceCard place={place} property={property} onEdit={onEdit} />
+      {nav && <NextFooter nav={nav} />}
+    </Modal>
+  );
+}
 
-        {/* photo / placeholder */}
-        <div className="relative h-[148px] overflow-hidden rounded-xl bg-[#F1F5F9]">
-          {hasPhoto && (
+
+/** the bordered "Saved place" card body (modal 3.2 and big-map side panel 4.2) */
+export function SavedPlaceCard({ place, property = { title: "Private house, The old north", address: "Gordon St 47, Tel Aviv-Yafo" }, onEdit }: { place: PlaceInfo; property?: { title: string; address: string }; onEdit?: () => void }) {
+  const d = derive(place.km);
+  const hasPhoto = !!place.photo;
+  return (
+    <div className="flex flex-col gap-3 rounded-2xl border border-brand p-3">
+      {/* header row */}
+      <div className="flex items-center gap-3">
+        <span className="relative h-12 w-12 shrink-0">
+          {hasPhoto ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={place.photo} alt={place.name} className="h-full w-full object-cover" />
+            <img src={place.photo} alt="" className="h-12 w-12 rounded-full object-cover" />
+          ) : (
+            <span className="block h-12 w-12 rounded-full bg-[#E2E8F0]" />
           )}
-          <span className="absolute left-2.5 top-2.5 flex h-[26px] items-center gap-1.5 rounded-full bg-white py-1 pl-2.5 pr-3 text-xs font-bold leading-[18px] text-[#0F172A]">
-            <span className="h-2 w-2 rounded-full bg-brand" /> {place.cat?.icon === "cat-gym.svg" ? "Gym" : place.cat?.icon === "cat-school.svg" ? "Library" : "Cafe"}
-          </span>
-        </div>
+          {place.cat && (
+            <span className="absolute -bottom-0.5 -right-0.5 grid h-[26px] w-[26px] place-items-center rounded-full border-2 border-white" style={{ background: place.cat.bg }}>
+              <Pi name={place.cat.icon} size={14} />
+            </span>
+          )}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-sm font-medium leading-5 text-[#0F172A]">{place.name}</span>
+          <span className="block truncate text-xs leading-[18px] text-[#475569]">{place.address}</span>
+        </span>
+        <span className="flex items-center gap-1 rounded-full bg-[#EBFEFF] py-1 pl-2 pr-2.5 text-xs font-bold leading-[18px] text-[#0284D6]">
+          <Pi name={place.mode === "walk" ? "walk-14.png" : "car-badge.svg"} size={14} />
+          {place.min} min · {place.label ?? fmtKm(place.km)}
+        </span>
+      </div>
 
-        {/* route */}
-        <div className="flex h-[116px] gap-2.5 rounded-lg bg-[#F1F5F9] px-3 py-2.5">
-          <div className="relative w-3 shrink-0">
-            <span className="absolute left-1/2 top-[11px] h-[46px] w-0.5 -translate-x-1/2 rounded-sm" style={{ background: "linear-gradient(#01A3FE,#16A34A)" }} />
-            <span className="absolute left-0 top-[5px] h-3 w-3 rounded-full border-2 border-white bg-brand" />
-            <span className="absolute left-0 top-[57px] h-3 w-3 rounded-full border-2 border-white bg-[#16A34A]" />
+      {/* photo / placeholder */}
+      <div className="relative h-[148px] overflow-hidden rounded-xl bg-[#F1F5F9]">
+        {hasPhoto && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={place.photo} alt={place.name} className="h-full w-full object-cover" />
+        )}
+        <span className="absolute left-2.5 top-2.5 flex h-[26px] items-center gap-1.5 rounded-full bg-white py-1 pl-2.5 pr-3 text-xs font-bold leading-[18px] text-[#0F172A]">
+          <span className="h-2 w-2 rounded-full bg-brand" /> {place.cat?.icon === "cat-gym.svg" ? "Gym" : place.cat?.icon === "cat-school.svg" ? "Library" : "Cafe"}
+        </span>
+      </div>
+
+      {/* route */}
+      <div className="flex h-[116px] gap-2.5 rounded-lg bg-[#F1F5F9] px-3 py-2.5">
+        <div className="relative w-3 shrink-0">
+          <span className="absolute left-1/2 top-[11px] h-[46px] w-0.5 -translate-x-1/2 rounded-sm" style={{ background: "linear-gradient(#01A3FE,#16A34A)" }} />
+          <span className="absolute left-0 top-[5px] h-3 w-3 rounded-full border-2 border-white bg-brand" />
+          <span className="absolute left-0 top-[57px] h-3 w-3 rounded-full border-2 border-white bg-[#16A34A]" />
+        </div>
+        <div className="flex min-w-0 flex-1 flex-col justify-between">
+          <div>
+            <div className="text-xs leading-[18px] text-[#94A3B8]">Property</div>
+            <div className="truncate text-sm leading-5 text-[#0F172A]">{property.address}</div>
           </div>
-          <div className="flex min-w-0 flex-1 flex-col justify-between">
-            <div>
-              <div className="text-xs leading-[18px] text-[#94A3B8]">Property</div>
-              <div className="truncate text-sm leading-5 text-[#0F172A]">{property.address}</div>
-            </div>
-            <div>
-              <div className="text-xs leading-[18px] text-[#94A3B8]">Destination</div>
-              <div className="truncate text-sm leading-5 text-[#0F172A]">{place.name}, {place.address.replace(/^\d+,\s*/, (m) => m)}</div>
-            </div>
+          <div>
+            <div className="text-xs leading-[18px] text-[#94A3B8]">Destination</div>
+            <div className="truncate text-sm leading-5 text-[#0F172A]">{place.name}, {place.address.replace(/^\d+,\s*/, (m) => m)}</div>
           </div>
-        </div>
-
-        {/* cubes */}
-        <div className="flex gap-2">
-          <Cube label="Distance" value={`${d.straight} km`} note="straight line" color="#006CE4" border="#006CE4" bg="#F1F5F9" icon="cube-ruler.svg" />
-          <Cube label="Drive" value={`${d.drive} min`} note={`${d.driveKm} km`} color="#804DD9" border="#804DD9" bg="#F1F5F9" icon="cube-car.svg" />
-          <Cube label="Walk" value={`${d.walk} min`} note={place.label ?? fmtKm(place.km)} color="#16A34A" border="#BBF7D0" bg="#F1F5F9" icon="cube-walk.svg" />
-        </div>
-
-        {/* actions */}
-        <div className="flex gap-2">
-          <a
-            href={`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(property.address)}&destination=${encodeURIComponent(place.name + ", " + place.address)}`}
-            target="_blank"
-            rel="noreferrer"
-            className="flex h-[42px] min-w-0 flex-1 items-center justify-center gap-2 rounded-md bg-brand px-4 text-sm font-medium leading-5 text-white transition hover:bg-brand-dark hover:shadow-md active:scale-[.99]"
-          >
-            <Pi name="directions.svg" size={16} /> Directions on Google Maps
-          </a>
-          <button
-            type="button"
-            onClick={onEdit}
-            className="flex h-[42px] items-center justify-center gap-2 rounded-md border border-[#CBD5E1] bg-white px-3.5 text-sm font-medium leading-5 text-[#0F172A] transition hover:border-[#94A3B8] hover:bg-[#F8FAFC] active:scale-[.98]"
-          >
-            <Pi name="pencil-16.svg" size={16} /> Edit
-          </button>
         </div>
       </div>
-    </Modal>
+
+      {/* cubes */}
+      <div className="flex gap-2">
+        <Cube label="Distance" value={`${d.straight} km`} note="straight line" color="#006CE4" border="#006CE4" bg="#F1F5F9" icon="cube-ruler.svg" />
+        <Cube label="Drive" value={`${d.drive} min`} note={`${d.driveKm} km`} color="#804DD9" border="#804DD9" bg="#F1F5F9" icon="cube-car.svg" />
+        <Cube label="Walk" value={`${d.walk} min`} note={place.label ?? fmtKm(place.km)} color="#16A34A" border="#BBF7D0" bg="#F1F5F9" icon="cube-walk.svg" />
+      </div>
+
+      {/* actions */}
+      <div className="flex gap-2">
+        <a
+          href={`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(property.address)}&destination=${encodeURIComponent(place.name + ", " + place.address)}`}
+          target="_blank"
+          rel="noreferrer"
+          className="flex h-[42px] min-w-0 flex-1 items-center justify-center gap-2 rounded-md bg-brand px-4 text-sm font-medium leading-5 text-white transition hover:bg-brand-dark hover:shadow-md active:scale-[.99]"
+        >
+          <Pi name="directions.svg" size={16} /> Directions on Google Maps
+        </a>
+        <button
+          type="button"
+          onClick={onEdit}
+          className="flex h-[42px] items-center justify-center gap-2 rounded-md border border-[#CBD5E1] bg-white px-3.5 text-sm font-medium leading-5 text-[#0F172A] transition hover:border-[#94A3B8] hover:bg-[#F8FAFC] active:scale-[.98]"
+        >
+          <Pi name="pencil-16.svg" size={16} /> Edit
+        </button>
+      </div>
+    </div>
   );
 }
 
@@ -268,7 +300,7 @@ export function SelectLocationsModal({
 
   return (
     <>
-      <Modal onClose={onClose} className={`flex w-full max-w-[520px] flex-col gap-5 rounded-lg p-7 ${SHADOW}`}>
+      <Modal onClose={onClose} className={`flex w-full max-w-[520px] flex-col gap-[18px] rounded-lg p-7 ${SHADOW}`}>
         <div className="flex items-start gap-3">
           <div className="min-w-0 flex-1">
             <h2 className="text-xl font-bold leading-7 text-[#0F172A]">Select saved locations</h2>
@@ -280,7 +312,7 @@ export function SelectLocationsModal({
         {items.length === 0 ? (
           <>
             <div className="flex flex-col items-center gap-2.5 rounded-2xl bg-[#F1F5F9] px-6 py-6">
-              <Pi name="empty-crosshair.svg" size={56} />
+              <img src="/figma/places/locate-circle.svg" alt="" width={56} height={56} />
               <div className="text-sm font-medium leading-5 text-[#0F172A]">No saved places yet.</div>
               <p className="max-w-[380px] text-center text-xs leading-[18px] text-[#64748B]">Add your home, work or any place you visit often. We will show distance and travel time on every listing.</p>
             </div>
@@ -288,7 +320,7 @@ export function SelectLocationsModal({
             <button disabled className="flex h-12 w-full cursor-not-allowed items-center justify-center rounded-full bg-[#CCFAFF] text-sm font-medium leading-5 text-white">
               Apply changes
             </button>
-            <button onClick={onTemplates} className="-mt-2.5 h-5 text-center text-sm font-medium leading-5 text-brand hover:underline">
+            <button onClick={onTemplates} className="h-5 text-center text-sm font-medium leading-5 text-brand hover:underline">
               Or start from templates (Home, Work, School…)
             </button>
           </>
@@ -383,5 +415,137 @@ function AddNew({ onClick }: { onClick: () => void }) {
     >
       + Add new place
     </button>
+  );
+}
+
+/* ------------------------------ The closest beach / train / school (Locations nearby 3.3) ------------------------------ */
+export function ClosestPlaceModal({
+  kind,
+  saved,
+  onSave,
+  onClose,
+  nav,
+  property = { title: "Private house, The old north" },
+}: {
+  kind: string;
+  saved: boolean;
+  onSave: () => void;
+  onClose: () => void;
+  nav?: NextNav;
+  property?: { title: string };
+}) {
+  const info = closestInfo[kind] ?? closestInfo.default;
+  return (
+    <Modal onClose={onClose} className={`flex w-full max-w-[424px] flex-col gap-4 rounded-3xl p-6 ${SHADOW}`}>
+      <div className="flex items-start gap-3">
+        <div className="min-w-0 flex-1">
+          <h2 className="text-[22px] font-bold leading-7 text-[#0F172A]">{info.title}</h2>
+          <p className="text-sm leading-[18px] text-[#475569]">Distance from {property.title}</p>
+        </div>
+        <RoundClose onClick={onClose} />
+      </div>
+
+      <ClosestCard info={info} saved={saved} onSave={onSave} />
+      {nav && <NextFooter nav={nav} />}
+    </Modal>
+  );
+}
+
+/** the bordered "closest place" card body (modal 3.3 and big-map side panel 4.4) */
+export function ClosestCard({ info, saved, onSave, propertyCard }: { info: ClosestInfo; saved: boolean; onSave: () => void; propertyCard?: boolean }) {
+  const [slide, setSlide] = useState(1);
+  const total = 8;
+  const google = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(info.to)}`;
+  return (
+    <div className="flex flex-col gap-3 rounded-lg border-[1.5px] border-brand p-3">
+      <div className="flex items-center gap-3">
+        <span className="relative h-12 w-12 shrink-0">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={info.photo} alt="" className="h-12 w-12 rounded-full object-cover" />
+          {info.cat.src ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={info.cat.src} alt="" width={22} height={22} className="absolute -bottom-0.5 -right-0.5 h-[22px] w-[22px] rounded-full border-2 border-white" />
+          ) : (
+            <span className="absolute -bottom-0.5 -right-0.5 grid h-[22px] w-[22px] place-items-center rounded-full border-2 border-white" style={{ background: info.cat.bg }}>
+              <Pi name={info.cat.icon} size={12} />
+            </span>
+          )}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-sm font-medium leading-5 text-[#0F172A]">{info.name}</span>
+          <span className="block truncate text-xs leading-[18px] text-[#475569]">{info.rating} · {info.kind}</span>
+          <span className="block truncate text-xs leading-5 text-[#16A34A]">{info.hours}</span>
+        </span>
+        <span className="flex shrink-0 items-center gap-1 self-start rounded-full bg-[#EBFEFF] py-1 pl-2 pr-2.5 text-xs font-bold leading-[18px] text-[#0284D6]">
+          <Pi name="walk-14.png" size={14} /> {info.walk} min · {info.walkKm} km
+        </span>
+      </div>
+
+      <div className="relative h-[150px] overflow-hidden rounded-lg bg-[#F1F5F9]">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={info.photo} alt={info.name} className="h-full w-full object-cover" />
+        <span className="absolute left-2.5 top-2.5 flex h-[26px] items-center gap-1.5 rounded-full bg-white py-1 pl-2.5 pr-3 text-xs font-bold leading-[18px] text-[#0F172A]">
+          <span className="h-2 w-2 rounded-full bg-brand" /> {info.kind}
+        </span>
+        <button type="button" aria-label="Previous photo" onClick={() => setSlide((s) => (s === 1 ? total : s - 1))} className="absolute left-2.5 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full bg-white shadow transition hover:scale-105">
+          <Pi name="chev-left.svg" size={14} />
+        </button>
+        <button type="button" aria-label="Next photo" onClick={() => setSlide((s) => (s === total ? 1 : s + 1))} className="absolute right-2.5 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full bg-white shadow transition hover:scale-105">
+          <Pi name="chev-right.svg" size={14} />
+        </button>
+        <span className="absolute bottom-2.5 right-2.5 rounded-full bg-[#1E293B] px-2 py-0.5 text-[11px] font-medium leading-[14px] text-white">{slide}/{total}</span>
+      </div>
+
+      <div className="flex gap-2">
+        <Cube label="Distance" value={`${info.km} km`} note="straight line" color="#006CE4" border="#006CE4" bg="#F1F5F9" icon="cube-ruler.svg" />
+        <Cube label="Walk" value={`${info.walk} min`} note={`${info.walkKm} km`} color="#16A34A" border="#BBF7D0" bg="#F1F5F9" icon="cube-walk.svg" />
+        <Cube label="Drive" value={`${info.drive} min`} note={`${info.driveKm} km`} color="#804DD9" border="#804DD9" bg="#F1F5F9" icon="cube-car.svg" />
+      </div>
+
+      <div className="flex gap-2.5 rounded-lg bg-[#F1F5F9] px-3 py-2.5">
+        <div className="relative w-3 shrink-0">
+          <span className="absolute left-1/2 top-[11px] bottom-[11px] w-0.5 -translate-x-1/2 rounded-sm" style={{ background: "linear-gradient(#01A3FE,#16A34A)" }} />
+          <span className="absolute left-0 top-[5px] h-3 w-3 rounded-full border-2 border-white bg-brand" />
+          <span className="absolute bottom-[5px] left-0 h-3 w-3 rounded-full border-2 border-white bg-[#16A34A]" />
+        </div>
+        <div className="flex min-w-0 flex-1 flex-col gap-3">
+          <div>
+            <div className="text-xs font-bold leading-[18px] text-[#0F172A]">From Property</div>
+            {propertyCard ? (
+              <div className="mt-1 flex items-center gap-2.5 rounded-[10px] border border-brand bg-white p-2">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/figma/property/room2.png" alt="" className="h-[66px] w-[58px] shrink-0 rounded-md object-cover" />
+                <span className="min-w-0">
+                  <span className="block text-base font-bold leading-5 text-[#0F172A]">$4,200 / mo</span>
+                  <span className="block truncate text-sm leading-5 text-[#0F172A]">{info.from}</span>
+                  <span className="block text-xs leading-5 text-[#94A3B8]">2 bd · 1 ba · 85 m²</span>
+                </span>
+              </div>
+            ) : (
+              <div className="truncate text-sm leading-[18px] text-[#0F172A]">{info.from}</div>
+            )}
+          </div>
+          <div>
+            <div className="text-xs font-bold leading-[18px] text-[#0F172A]">{info.toLabel}</div>
+            <div className="truncate text-sm leading-5 text-[#0F172A]">{info.to}</div>
+          </div>
+        </div>
+      </div>
+
+      <div className="flex gap-2">
+        {saved ? (
+          <span className="flex h-11 min-w-0 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-[4px] border border-[#BBF7D0] bg-[#DCFCE7] text-sm font-medium leading-5 text-[#16A34A]">
+            <Pi name="heart-bar.svg" size={16} /> Saved to My Places
+          </span>
+        ) : (
+          <button type="button" onClick={onSave} className="flex h-11 min-w-0 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-[4px] bg-brand px-2 text-sm font-medium leading-5 text-white transition hover:bg-brand-dark hover:shadow-md active:scale-[.99]">
+            <Pi name="heart-bar.svg" size={16} className="brightness-0 invert" /> Save to My Places
+          </button>
+        )}
+        <a href={google} target="_blank" rel="noreferrer" className="flex h-11 min-w-0 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-[4px] border border-[#E2E8F0] bg-white px-2 py-3 text-sm font-medium leading-5 text-[#0F172A] transition hover:border-[#94A3B8] hover:bg-[#F8FAFC] active:scale-[.98]">
+          <Pi name="external-link.svg" size={16} /> More info on Google
+        </a>
+      </div>
+    </div>
   );
 }

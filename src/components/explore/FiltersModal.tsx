@@ -1,5 +1,6 @@
 "use client";
 
+import { Dd } from "@/components/addlisting/ui";
 import { useEffect, useState } from "react";
 import { Building2 } from "@/components/ui/Icons";
 import { Fi } from "../ui/Fi";
@@ -217,15 +218,7 @@ function SelectBox({
   return (
     <label className="block text-[11px] font-medium">
       {label}
-      <select
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="mt-1 w-full rounded-lg border border-line bg-white px-3 py-2 text-sm outline-none"
-      >
-        {options.map((o) => (
-          <option key={o}>{o}</option>
-        ))}
-      </select>
+      <Dd className="mt-1" value={value} onChange={onChange} options={options.map((o) => ({ v: o }))} menuCls="max-h-[220px] overflow-y-auto" btnCls="flex w-full items-center justify-between rounded-lg border border-line bg-white px-3 py-2 text-left text-sm" />
     </label>
   );
 }

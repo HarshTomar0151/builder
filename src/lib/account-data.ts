@@ -61,10 +61,10 @@ export const faqs = [
 
 export const adStatuses = [
   { id: "all", label: "All", n: 24, dot: "" },
-  { id: "pending", label: "Pending", n: 3, dot: "#F97316" },
+  { id: "pending", label: "Pending", n: 3, dot: "#EA580C" },
   { id: "live", label: "Live", n: 14, dot: "#16A34A" },
   { id: "neg", label: "Negotiation", n: 3, dot: "#0284D6" },
-  { id: "sold", label: "Sold/Rented", n: 2, dot: "#EAB308" },
+  { id: "sold", label: "Sold/Rented", n: 2, dot: "#ECC506" },
   { id: "nr", label: "Not relevant", n: 2, dot: "#475569" },
 ];
 

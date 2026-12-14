@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Dd } from "@/components/addlisting/ui";
 import { Modal } from "@/components/ui/Modal";
 import { neighbourhoods, weekDays } from "@/lib/account-data";
 import { IChevDown, IX } from "./AccIcons";
@@ -73,12 +74,16 @@ export const defaultHours: DayHours[] = weekDays.map((_, i) => ({ on: i < 5, fro
 /** Figma "Time": Hug 105 x 36, radius 10, border 1px, padding 8/12, gap 8, text 12/18 */
 function TimeSelect({ v, onChange }: { v: string; onChange: (v: string) => void }) {
   return (
-    <span className="relative inline-flex h-9 w-[105px] shrink-0 items-center rounded-[10px] border border-[#E2E8F0] bg-white">
-      <select value={v} onChange={(e) => onChange(e.target.value)} className="h-full w-full cursor-pointer appearance-none bg-transparent pl-2 pr-7 text-xs leading-[18px] text-[#0F172A] outline-none">
-        {times.map((t) => <option key={t}>{t}</option>)}
-      </select>
-      <IChevDown size={16} className="pointer-events-none absolute right-3 text-[#0F172A]" />
-    </span>
+    <Dd
+      className="w-[105px] shrink-0"
+      value={v}
+      onChange={onChange}
+      options={times.map((x) => ({ v: x }))}
+      menuCls="max-h-[220px] overflow-y-auto"
+      rowCls="!h-8 !text-xs"
+      btnStyle={{ height: 36 }}
+      btnCls="flex w-full items-center justify-between rounded-[10px] border border-[#E2E8F0] bg-white pl-3 pr-3 text-left text-xs leading-[18px] text-[#0F172A]"
+    />
   );
 }
 

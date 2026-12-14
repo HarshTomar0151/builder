@@ -1,11 +1,12 @@
 "use client";
 
 import { Suspense, useRef, useState } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { AccountShell, cardCls, solidBtn } from "@/components/account/AccountShell";
-import { MyAdCard, Menu, MenuItem, type MenuId } from "@/components/account/MyAdCard";
+import { MyAdCard, Menu, MenuItem, IChevDown, IClose, type MenuId } from "@/components/account/MyAdCard";
 import { DeleteAdModal, UnitsModal, UpdateProjectModal } from "@/components/account/MyAdsModals";
-import { IChevDown, IPlus, IX } from "@/components/account/AccIcons";
+import { IPlus } from "@/components/account/AccIcons";
 import { FBuilding } from "@/components/account/FigmaIcons";
 import { FiMask } from "@/components/ui/Fi";
 import { useClickOutside } from "@/components/ui/useClickOutside";
@@ -78,28 +79,28 @@ function MyAds() {
           <h1 className="text-xl font-bold leading-7 text-[#0F172A]">My Ads</h1>
           <p className="text-sm leading-5 text-[#475569]">Manage all your listings and projects.</p>
         </div>
-        <button className={`${solidBtn} h-11 px-[22px]`}><IPlus size={16} strokeWidth={2.2} /> Add New Listing</button>
+        <Link href="/add-listing" className={`${solidBtn} h-11 px-[22px]`}><IPlus size={16} strokeWidth={2.2} /> Add New Listing</Link>
       </div>
 
       {!emptyAll && (
         <div className="mb-4 flex items-center gap-3">
           <Dropdown label={itemType} open={dd === "type"} setOpen={(v) => setDd(v ? "type" : null)}>
-            <Menu className="left-0 top-[42px] w-[170px]">
+            <Menu className="left-0 top-[42px] w-[170px] !rounded-xl !p-1.5">
               {(["All", "Listings", "Projects"] as const).map((o) => (
-                <MenuItem key={o} on={o === itemType} onClick={() => { setItemType(o); setDd(null); }}>
-                  {o} {o === "Projects" && null}
+                <MenuItem key={o} live tight on={o === itemType} onClick={() => { setItemType(o); setDd(null); }}>
+                  {o} {o === "Projects" && <span className="ml-auto rounded-full bg-[#FFEDD5] px-2 py-[2px] text-[11px] font-semibold leading-none text-[#EA580C]">Soon</span>}
                 </MenuItem>
               ))}
             </Menu>
           </Dropdown>
           <Dropdown label={stayLabel} open={dd === "stay"} setOpen={(v) => setDd(v ? "stay" : null)}>
-            <Menu className="left-0 top-[42px] w-[170px]">
-              {(["rent", "sale", "short"] as const).map((o) => <MenuItem key={o} on={o === stay} onClick={() => { setStay(o); setDd(null); }}>{{ rent: "Rent", sale: "Sale", short: "Short term" }[o]}</MenuItem>)}
+            <Menu className="left-0 top-[42px] w-[170px] !rounded-xl !p-1.5">
+              {(["rent", "sale", "short"] as const).map((o) => <MenuItem key={o} live tight on={o === stay} onClick={() => { setStay(o); setDd(null); }}>{{ rent: "Rent", sale: "Sale", short: "Short term" }[o]}</MenuItem>)}
             </Menu>
           </Dropdown>
           <Dropdown label="Last 30 days" open={dd === "range"} setOpen={(v) => setDd(v ? "range" : null)}>
-            <Menu className="left-0 top-[42px] w-[170px]">
-              {["Last 7 days", "Last 30 days", "Last 90 days"].map((o) => <MenuItem key={o} on={o === "Last 30 days"} onClick={() => setDd(null)}>{o}</MenuItem>)}
+            <Menu className="left-0 top-[42px] w-[170px] !rounded-xl !p-1.5">
+              {["Last 7 days", "Last 30 days", "Last 90 days"].map((o) => <MenuItem key={o} live tight on={o === "Last 30 days"} onClick={() => setDd(null)}>{o}</MenuItem>)}
             </Menu>
           </Dropdown>
           <span className="text-xs text-[#475569]">Statistics for {stayLabel} ads</span>
@@ -125,12 +126,12 @@ function MyAds() {
             <div className="flex h-12 items-center justify-between">
               <div className="inline-flex h-12 items-center gap-1 rounded-full bg-[#F1F5F9] p-1">
                 {(["All", "Listings", "Projects"] as const).map((t) => (
-                  <button key={t} onClick={() => setSeg(t)} className={`h-10 rounded-full px-5 text-sm font-medium leading-5 transition ${seg === t ? "bg-white text-[#0F172A] shadow-[0_4px_16px_rgba(15,23,41,.06)]" : "text-[#475569] hover:text-[#0F172A]"}`}>{t}</button>
+                  <button key={t} onClick={() => setSeg(t)} className={`h-10 rounded-full px-5 text-sm font-medium leading-5 transition ${seg === t ? "bg-white text-[#0284D6] shadow-[0_4px_16px_rgba(15,23,41,.06)]" : "text-[#475569] hover:text-[#0F172A]"}`}>{t}</button>
                 ))}
               </div>
-              <Dropdown label={<><FiMask name="sort" size={14} color="#0F172A" /> Sort by: {sort}</>} open={dd === "sort"} setOpen={(v) => setDd(v ? "sort" : null)}>
-                <Menu className="right-0 top-[42px] w-[210px]">
-                  {["Recently Updated", "Newest", "Price: low", "Price: high"].map((o) => <MenuItem key={o} on={o === sort} onClick={() => { setSort(o); setDd(null); }}>{o}</MenuItem>)}
+              <Dropdown label={<span className="flex items-center gap-2 text-[#334155]"><FiMask name="sort" size={14} color="#334155" /> Sort by: {sort}</span>} open={dd === "sort"} setOpen={(v) => setDd(v ? "sort" : null)}>
+                <Menu className="right-0 top-[42px] w-[210px] !rounded-xl !p-1.5">
+                  {["Recently Updated", "Newest", "Price: low", "Price: high"].map((o) => <MenuItem key={o} live tight on={o === sort} onClick={() => { setSort(o); setDd(null); }}>{o}</MenuItem>)}
                 </Menu>
               </Dropdown>
             </div>
@@ -154,7 +155,7 @@ function MyAds() {
                 <img src="/figma/account/filter-empty.svg" alt="" width={72} height={72} />
                 <div className="text-xl font-bold leading-7 text-[#0F172A]">No ads match your filters</div>
                 <p className="text-sm leading-5 text-[#475569]">Change the status or clear the filters to see all your ads.</p>
-                <button onClick={() => { setFilter("all"); setSeg("All"); setItemType("All"); setRemoved({ listing: false, project: false }); }} className={`${solidBtn} h-11 px-[22px]`}><IX size={16} /> Clear filters</button>
+                <button onClick={() => { setFilter("all"); setSeg("All"); setItemType("All"); setRemoved({ listing: false, project: false }); }} className={`${solidBtn} h-11 px-[22px]`}><IClose size={16} /> Clear filters</button>
               </div>
             ) : (
               <div className="mt-4 flex flex-col gap-4">
@@ -168,7 +169,7 @@ function MyAds() {
 
       {modal === "delete-listing" && <DeleteAdModal kind="listing" onClose={() => setModal(null)} onConfirm={() => { setRemoved((r) => ({ ...r, listing: true })); setModal(null); }} />}
       {modal === "delete-project" && <DeleteAdModal kind="project" onClose={() => setModal(null)} onConfirm={() => { setRemoved((r) => ({ ...r, project: true })); setModal(null); }} />}
-      {(modal === "units" || modal === "units-empty") && <UnitsModal empty={modal === "units-empty"} onClose={() => setModal(null)} />}
+      {(modal === "units" || modal === "units-empty") && <UnitsModal empty={modal === "units-empty"} editId={q.get("edit") ?? undefined} onClose={() => setModal(null)} />}
       {modal === "update" && <UpdateProjectModal stage={step} onClose={() => setModal(null)} />}
     </AccountShell>
   );

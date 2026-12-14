@@ -7,7 +7,7 @@ import { stayTypeLabels } from "@/lib/mock-data";
 import { cities, lastSearches } from "@/lib/places";
 import { usePlaces } from "@/lib/places-context";
 import { useClickOutside } from "../ui/useClickOutside";
-import { CenterDropdown } from "./CenterDropdown";
+import { CenterPointModal } from "./CenterPointModal";
 
 export type SearchMode = "radius" | "city";
 
@@ -163,9 +163,9 @@ export function SearchBar(p: Props) {
             <Segment icon={<Fi name="pin" size={12} height={16} />} title={`Around ${center.name}`} sub="Center point · radius" />
           </button>
           {open === "center" && (
-            <CenterDropdown
-              className="absolute left-[479px] top-[82px] z-50"
-              onSelect={(id) => {
+            <CenterPointModal
+              onClose={() => setOpen(null)}
+              onApply={(id) => {
                 setCenterId(id);
                 setOpen(null);
               }}

@@ -199,7 +199,7 @@ export function Header({ variant = "app", active = "explore", compact, onSignIn,
             <button aria-label="Help" className="grid h-10 w-10 place-items-center rounded-full bg-white/[0.14] hover:bg-white/20">
               <Fi name="help" size={20} />
             </button>
-            <span className="leading-5">List your property</span>
+            <Link href="/add-listing" className="leading-5 hover:underline">List your property</Link>
             <Link href="/profile" aria-label="Profile" className="-my-2 block">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/figma/ad67d24ad849f7c3.png" alt="Profile" className="h-14 w-14 rounded-full object-cover ring-2 ring-white/80" />
@@ -208,7 +208,7 @@ export function Header({ variant = "app", active = "explore", compact, onSignIn,
         </div>
 
         {/* nav row */}
-        <nav className="relative mt-[14px] flex items-center gap-6 text-sm leading-5">
+        <nav className="relative mt-[14px] flex h-[47px] items-center gap-6 text-sm leading-5">
           {open && active === "wesearch" && <WeNotifications onClose={() => setOpen(false)} />}
           <NavItem href="/explore" icon="search" active={active === "explore"}>
             Explore

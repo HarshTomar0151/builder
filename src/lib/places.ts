@@ -34,6 +34,7 @@ export interface Center {
 }
 
 export const initialCenters: Center[] = [
+  { id: "live", name: "My location", address: "Current position (live)", icon: "home", dist: "0 km" },
   { id: "office", name: "My office", address: "123, Midcity, Tel Aviv", icon: "building", dist: "3.5 km" },
   { id: "university", name: "My university", address: "Ramat Aviv, Tel Aviv", icon: "building", dist: "3.5 km" },
   { id: "home", name: "Home", address: "Rehov Ha-Gan 12, Tel Aviv-Yafo", icon: "home", dist: "2.1 km" },
@@ -98,12 +99,15 @@ export const categories = [
 export const defaultCategories = ["beaches", "lakes", "parks", "cafes", "supermarkets", "schools", "transit"];
 
 /** Closest place card (8.1) — title derived from the nearby row that was clicked */
-export const closestInfo: Record<string, { name: string; kind: string; rating: string; hours: string; from: string; to: string; km: number; drive: number; walk: number }> = {
-  beach: { name: "Gordon Beach", kind: "Beach", rating: "4.7 ★ (3,120)", hours: "Open 24 hours", from: "Gordon St 47, Tel Aviv-Yafo", to: "Herbert Samuel St, Tel Aviv", km: 0.8, drive: 3, walk: 10 },
-  train: { name: "Tel Aviv HaShalom Station", kind: "Train station", rating: "4.4 ★ (5,010)", hours: "Open · Closes 11:59 PM", from: "Gordon St 47, Tel Aviv-Yafo", to: "Derech Menachem Begin 2, Tel Aviv", km: 0.9, drive: 4, walk: 12 },
-  school: { name: "Ironi Alef High School", kind: "School", rating: "4.2 ★ (212)", hours: "Open · Closes 4:00 PM", from: "Gordon St 47, Tel Aviv-Yafo", to: "Shderot Nordau 20, Tel Aviv", km: 3.8, drive: 12, walk: 46 },
-  default: { name: "Cafe Nachlat", kind: "Cafe", rating: "4.6 ★ (842)", hours: "Open · Closes 7:30 PM", from: "Gordon St 47, Tel Aviv-Yafo", to: "12 Nachlat Binyamin St, Tel Aviv", km: 0.9, drive: 4, walk: 12 },
+export interface ClosestInfo { name: string; kind: string; rating: string; hours: string; from: string; to: string; toLabel: string; km: number; drive: number; driveKm: number; walk: number; walkKm: number; photo: string; cat: { icon: string; bg: string; src?: string }; title: string; baked?: boolean }
+export const closestInfo: Record<string, ClosestInfo> = {
+  beach: { title: "The closest beach", name: "Frishman Beach", kind: "Beach", rating: "4.7 ★ (3,214)", hours: "Open 24 hours", from: "Gordon St 47, Tel Aviv-Yafo", to: "Frishman Beach, Herbert Samuel Promenade", toLabel: "To the beach", km: 0.8, drive: 4, driveKm: 1.3, walk: 11, walkKm: 0.9, photo: "/figma/places/beach-large.png", baked: true, cat: { icon: "cat-waves.svg", bg: "#EBFEFF" } },
+  train: { title: "The closest train", name: "Tel Aviv HaShalom Station", kind: "Train station", rating: "4.4 ★ (5,010)", hours: "Open · Closes 11:59 PM", from: "Gordon St 47, Tel Aviv-Yafo", to: "HaShalom Station, Derech Menachem Begin 2", toLabel: "To the station", km: 0.9, drive: 4, driveKm: 1.4, walk: 12, walkKm: 0.9, photo: "/figma/property/loc-train.png", cat: { icon: "cat-train.svg", bg: "#FEF9C3", src: "/figma/places/cat-train.svg" } },
+  school: { title: "The closest school", name: "Ironi Alef High School", kind: "School", rating: "4.2 ★ (212)", hours: "Open · Closes 4:00 PM", from: "Gordon St 47, Tel Aviv-Yafo", to: "Ironi Alef, Shderot Nordau 20", toLabel: "To the school", km: 3.8, drive: 12, driveKm: 4.6, walk: 46, walkKm: 3.9, photo: "/figma/property/place-library.png", cat: { icon: "cat-school.svg", bg: "#EBFEFF", src: "/figma/places/cat-school.svg" } },
+  default: { title: "The closest cafe", name: "Cafe Nachlat", kind: "Cafe", rating: "4.6 ★ (842)", hours: "Open · Closes 7:30 PM", from: "Gordon St 47, Tel Aviv-Yafo", to: "Cafe Nachlat, 12 Nachlat Binyamin St", toLabel: "To the cafe", km: 0.9, drive: 4, driveKm: 1.2, walk: 12, walkKm: 0.9, photo: "/figma/property/place-cafe.png", cat: { icon: "cat-cafe.svg", bg: "#FFEDD5", src: "/figma/places/cat-cafe.svg" } },
 };
+/** order used by the "Next place" footer (matches the card's Locations nearby list) */
+export const closestOrder = ["beach", "train", "school"];
 
 /** My searches side sheet (OV7) */
 export interface SearchSession {

@@ -2,12 +2,13 @@
 
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Coffee, Dumbbell, GraduationCap, MapPin, Pencil, Trash2 } from "@/components/ui/Icons";
+import { Coffee, Dumbbell, GraduationCap, Pencil, Trash2 } from "@/components/ui/Icons";
 import { Header } from "@/components/layout/Header";
 import { Fi } from "@/components/ui/Fi";
 import { DistanceBadge } from "@/components/ui/PlaceIcons";
 import { LifeMapCanvas } from "@/components/places/LifeMapCanvas";
 import { useClickOutside } from "@/components/ui/useClickOutside";
+import { MK } from "@/components/account/MatchIcon";
 import { usePlaces } from "@/lib/places-context";
 import type { Place } from "@/lib/places";
 
@@ -48,6 +49,14 @@ export default function LifeMapPage() {
   );
 }
 
+/** Figma 5.9 "My places — empty": template rows to start from */
+const starters = [
+  { name: "My office", icon: "/figma/addlisting/building.svg", bg: "#EBFEFF", color: "#01A3FE" },
+  { name: "My university", icon: "/figma/property/cat-school.svg", bg: "#F3E8FF", color: "#9333EA", img: "/figma/places/university.svg" },
+  { name: "Favorite beach", icon: "/figma/property/cat-waves.svg", bg: "#EBFEFF", color: "#0891B2" },
+  { name: "Favorite cafe", icon: "/figma/property/cat-cafe.svg", bg: "#FFEDD5", color: "#EA580C" },
+];
+
 function LifeMap() {
   const params = useSearchParams();
   const { places, openAdd, openEdit, openDelete, openSetup } = usePlaces();
@@ -83,17 +92,30 @@ function LifeMap() {
           </DashedBox>
 
           {list.length === 0 ? (
-            <div className="mt-[72px] flex flex-col items-center text-center">
-              <span className="grid h-16 w-16 place-items-center rounded-full bg-[#EBFEFF] text-brand">
-                <MapPin size={26} />
-              </span>
-              <h2 className="mt-4 text-lg font-bold leading-7 text-[#1E293B]">No saved places yet</h2>
-              <p className="mt-1 max-w-[290px] text-sm leading-5 text-[#475569]">
-                Add your work, school or family so we can show routes and walking time.
-              </p>
-              <button onClick={openAdd} className="mt-4 h-11 rounded-lg bg-brand px-6 text-sm font-medium leading-5 text-white hover:bg-brand-dark">
-                Add a place
-              </button>
+            <div className="mt-5">
+              <h2 className="text-sm font-bold leading-[18px] text-[#0F172A]">Start with these places</h2>
+              <p className="mt-0.5 text-xs leading-[15px] text-[#475569]">Just add the address and a photo — we show routes and travel time from every listing.</p>
+              <ul className="mt-3 flex flex-col gap-2.5">
+                {starters.map((s) => (
+                  <li key={s.name} className="flex h-[58px] items-center gap-3 rounded-lg border border-dashed border-[#CBD5E1] bg-white px-3">
+                    {"img" in s && s.img ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={s.img} alt="" width={36} height={36} className="h-9 w-9 shrink-0" />
+                    ) : (
+                      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full" style={{ background: s.bg }}>
+                        <MK src={s.icon} s={18} color={s.color} />
+                      </span>
+                    )}
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-medium leading-[18px] text-[#0F172A]">{s.name}</span>
+                      <span className="block truncate text-xs leading-[15px] text-[#64748B]">No address or photo yet</span>
+                    </span>
+                    <button onClick={openAdd} className="flex h-7 items-center gap-1 rounded-full bg-[#EBFEFF] px-3 text-xs font-medium text-[#0284D6] transition hover:bg-[#D5F6FF] active:scale-[.97]">
+                      + Add
+                    </button>
+                  </li>
+                ))}
+              </ul>
             </div>
           ) : (
             <ul className="mt-4 space-y-3">

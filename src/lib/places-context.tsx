@@ -2,12 +2,15 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { AddPlaceModal, type PlaceDraft } from "@/components/places/AddPlaceModal";
-import { CategoriesModal, ClosestPlaceModal, DeletePlaceModal, SetupLifeMapModal } from "@/components/places/PlaceModals";
+import { CategoriesModal, DeletePlaceModal, SetupLifeMapModal } from "@/components/places/PlaceModals";
 import { BigMapModal, type BigMapOpts } from "@/components/places/BigMapModal";
-import { catFor, PlaceDetailsModal, RemoveLocationModal, SelectLocationsModal, Toast, type PlaceInfo } from "@/components/places/LocationModals";
+import { initialLists, SavedPopover, SaveToListModal, type WishList } from "@/components/places/SaveListModals";
+import { catFor, ClosestPlaceModal, PlaceDetailsModal, RemoveLocationModal, SelectLocationsModal, Toast, type NextNav, type PlaceInfo } from "@/components/places/LocationModals";
 import { places as mapPlaces } from "@/lib/property-data";
 import {
   cafePhoto,
+  closestInfo,
+  closestOrder,
   defaultCategories,
   initialCenters,
   initialPlaces,
@@ -25,7 +28,8 @@ type ModalState =
   | { k: "setup" }
   | { k: "details"; id: string }
   | { k: "select"; empty?: boolean }
-  | { k: "remove"; id: string };
+  | { k: "remove"; id: string }
+  | { k: "lists" };
 
 interface Ctx {
   places: Place[];
@@ -45,6 +49,8 @@ interface Ctx {
   openSelect: (empty?: boolean) => void;
   /** Figma 9.4 / 9.11 / 9.13 / 10.x big map */
   openBigMap: (o?: BigMapOpts) => void;
+  /** heart tapped on a listing card: "Saved to Dream Home" popover under it (2.1c) */
+  notifySaved: (at: { x: number; y: number }) => void;
   /** wipe the list (used by the empty state preview) */
   clearPlaces: () => void;
 }
@@ -69,6 +75,10 @@ export function PlacesProvider({ children }: { children: React.ReactNode }) {
   const [toast, setToast] = useState<{ title: string; text: string } | null>(null);
   const closeBigMap = useCallback(() => setBigMap(null), []);
   const closeToast = useCallback(() => setToast(null), []);
+  const [lists, setLists] = useState<WishList[]>(initialLists);
+  const [listId, setListId] = useState("dream");
+  const [savedAt, setSavedAt] = useState<{ x: number; y: number } | null>(null);
+  const closeSaved = useCallback(() => setSavedAt(null), []);
 
   /* dev / review links: ?modal=details | details-nophoto | select | select-empty | remove | bigmap | surroundings | bigmap-route | bigmap-landmarks | categories */
   useEffect(() => {
@@ -81,10 +91,15 @@ export function PlacesProvider({ children }: { children: React.ReactNode }) {
       else if (m === "select-empty") setModal({ k: "select", empty: true });
       else if (m === "remove") setModal({ k: "remove", id: "mae" });
       else if (m === "categories") setModal({ k: "categories" });
+      else if (m === "lists") setModal({ k: "lists" });
+      else if (m === "saved") setSavedAt({ x: 700, y: 560 });
+      else if (m === "closest") setModal({ k: "closest", kind: "beach" });
+      else if (m === "university") setModal({ k: "details", id: "university" });
       else if (m === "bigmap") setBigMap({ variant: "big" });
       else if (m === "surroundings") setBigMap({ variant: "surroundings" });
       else if (m === "bigmap-route") setBigMap({ variant: "big", expand: "cafe" });
-      else if (m === "bigmap-landmarks") setBigMap({ variant: "big", tab: "landmarks" });
+      else if (m === "bigmap-landmarks" || m === "bigmap-closest") setBigMap({ variant: "big", tab: "landmarks" });
+      else if (m === "bigmap-beach") setBigMap({ variant: "big", tab: "landmarks", pick: "beach" });
     }, 0);
     return () => clearTimeout(t);
   }, []);
@@ -129,6 +144,7 @@ export function PlacesProvider({ children }: { children: React.ReactNode }) {
       openSelect: (empty) => setModal({ k: "select", empty }),
       openBigMap: (o) => setBigMap(o ?? {}),
       clearPlaces: () => setPlaces([]),
+      notifySaved: (at) => setSavedAt(at),
     }),
     [places, centers, centerId, cats],
   );
@@ -149,6 +165,31 @@ export function PlacesProvider({ children }: { children: React.ReactNode }) {
     return { id, name: up.name, address: up.address, photo: up.photo, cat: catFor(up.badge), mode: up.mode, km, min: up.min };
   };
   const detail = modal.k === "details" ? detailInfo(modal.id) : null;
+  /* "Next saved place" / "Next place" footers cycle through the same lists the card shows */
+  const cycle = (list: string[], cur: string, step: number) => list[(list.indexOf(cur) + step + list.length) % list.length];
+  const savedOrder = ["university", ...mapPlaces.map((m) => m.id)];
+  const detailNav: NextNav | undefined =
+    modal.k === "details" && savedOrder.includes(modal.id)
+      ? {
+          label: "Next saved place",
+          name: detailInfo(cycle(savedOrder, modal.id, 1))?.name ?? "",
+          onPrev: () => setModal({ k: "details", id: cycle(savedOrder, modal.id, -1) }),
+          onNext: () => setModal({ k: "details", id: cycle(savedOrder, modal.id, 1) }),
+        }
+      : undefined;
+  const closestNav: NextNav | undefined =
+    modal.k === "closest"
+      ? (() => {
+          const order = closestOrder.includes(modal.kind) ? closestOrder : [modal.kind, ...closestOrder];
+          const next = cycle(order, modal.kind, 1);
+          return {
+            label: "Next place",
+            name: `Closest ${(closestInfo[next] ?? closestInfo.default).kind.split(" ")[0].toLowerCase()}`,
+            onPrev: () => setModal({ k: "closest", kind: cycle(order, modal.kind, -1) }),
+            onNext: () => setModal({ k: "closest", kind: next }),
+          };
+        })()
+      : undefined;
   const editing = modal.k === "edit" || modal.k === "delete" ? places.find((p) => p.id === modal.id) : undefined;
 
   return (
@@ -164,7 +205,7 @@ export function PlacesProvider({ children }: { children: React.ReactNode }) {
           onAdd={() => setModal({ k: "add" })}
         />
       )}
-      {modal.k === "details" && detail && <PlaceDetailsModal place={detail} onClose={close} onEdit={() => (places.some((x) => x.id === detail.id) ? setModal({ k: "edit", id: detail.id }) : close())} />}
+      {modal.k === "details" && detail && <PlaceDetailsModal key={detail.id} place={detail} nav={detailNav} onClose={close} onEdit={() => (places.some((x) => x.id === detail.id) ? setModal({ k: "edit", id: detail.id }) : close())} />}
       {modal.k === "select" && (
         <SelectLocationsModal
           empty={modal.empty}
@@ -178,6 +219,30 @@ export function PlacesProvider({ children }: { children: React.ReactNode }) {
         />
       )}
       {modal.k === "remove" && <RemoveLocationModal name="Mae Cafe" onCancel={close} onRemove={close} />}
+      {savedAt && (
+        <SavedPopover
+          at={savedAt}
+          list={lists.find((l) => l.id === listId)?.name ?? "Dream Home"}
+          onClose={closeSaved}
+          onChange={() => {
+            setSavedAt(null);
+            setModal({ k: "lists" });
+          }}
+        />
+      )}
+      {modal.k === "lists" && (
+        <SaveToListModal
+          lists={lists}
+          current={listId}
+          onClose={close}
+          onCreate={(name) => setLists((l) => [...l, { id: `l-${Date.now()}`, name, sub: "0 places" }])}
+          onSave={(id) => {
+            setListId(id);
+            close();
+            setToast({ title: `Saved to ${lists.find((l) => l.id === id)?.name ?? "list"}`, text: "You can change it any time from My Wishlist." });
+          }}
+        />
+      )}
       {toast && <Toast title={toast.title} text={toast.text} onDone={closeToast} />}
       {modal.k === "add" && <AddPlaceModal onClose={close} onSave={addPlace} />}
       {modal.k === "edit" && editing && (
@@ -214,6 +279,8 @@ export function PlacesProvider({ children }: { children: React.ReactNode }) {
       )}
       {modal.k === "closest" && (
         <ClosestPlaceModal
+          key={modal.kind}
+          nav={closestNav}
           kind={modal.kind}
           saved={savedClosest.includes(modal.kind)}
           onSave={() => setSavedClosest((s) => [...s, modal.kind])}

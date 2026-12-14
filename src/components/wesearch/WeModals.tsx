@@ -20,8 +20,11 @@ function Head({ title, onClose, size = "text-xl" }: { title: string; onClose: ()
 }
 
 /** Wishlist 1.5 — "Add a cover photo", opens over 1.4 (z above). */
-export function CoverPhotoModal({ onClose, onUse }: { onClose: () => void; onUse: (i: number) => void }) {
+export function CoverPhotoModal({ onClose, onUse }: { onClose: () => void; onUse: (bg: string) => void }) {
   const [sel, setSel] = useState(2);
+  const [uploads, setUploads] = useState<string[]>([]);
+  /* uploaded photos come first in the grid, then the gradient presets */
+  const tiles = [...uploads.map((u) => `center / cover no-repeat url("${u}")`), ...coverPhotos.map((c) => `linear-gradient(135deg,${c[0]},${c[1]})`)];
   return (
     <Modal onClose={onClose} z="z-[90]" className="w-[640px] rounded-2xl">
       <div className="flex items-center justify-between border-b border-[#E7E7E7] px-7 py-4">
@@ -30,27 +33,27 @@ export function CoverPhotoModal({ onClose, onUse }: { onClose: () => void; onUse
       </div>
       <div className="flex flex-col gap-4 px-7 py-5">
         <label className="flex min-h-[163px] cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-[1.5px] border-dashed border-[#01A3FE] bg-[#F8FAFC] px-5 py-7 text-center transition hover:bg-[#F1F9FF]">
-          <input type="file" accept="image/png,image/jpeg" className="hidden" />
+          <input type="file" accept="image/png,image/jpeg" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) { setUploads((u) => [URL.createObjectURL(f), ...u]); setSel(0); } e.target.value = ""; }} />
           <span className="grid h-10 w-10 place-items-center rounded-full bg-[#E6F6FF] text-[#01A3FE]"><PlusIcon size={20} /></span>
           <span className="text-sm font-medium leading-5 text-[#01A3FE]">Upload a photo</span>
           <span className="text-xs leading-[18px] text-[#64748B]">Drag and drop, or browse · JPG or PNG up to 10 MB</span>
         </label>
         <div className="text-xs font-bold uppercase leading-[18px] text-[#64748B]">OR CHOOSE FROM YOUR PHOTOS</div>
         <div className="grid grid-cols-3 gap-2">
-          {coverPhotos.map((c, i) => (
+          {tiles.map((bg, i) => (
             <button
               key={i}
               aria-label={`Photo ${i + 1}`}
               onClick={() => setSel(i)}
               className={`h-[120px] overflow-hidden rounded-lg border-2 transition ${sel === i ? "border-[#01A3FE]" : "border-transparent hover:opacity-90"}`}
-              style={{ background: `linear-gradient(135deg,${c[0]},${c[1]})` }}
+              style={{ background: bg }}
             />
           ))}
         </div>
       </div>
       <div className="flex items-center justify-between px-7 pb-7">
         <button onClick={onClose} className={ghostBtn}>Cancel</button>
-        <button onClick={() => onUse(sel)} className={solidBtn}>Use photo</button>
+        <button onClick={() => onUse(tiles[sel])} className={solidBtn}>Use photo</button>
       </div>
     </Modal>
   );
@@ -60,7 +63,7 @@ export function CoverPhotoModal({ onClose, onUse }: { onClose: () => void; onUse
 export function CreateListModal({ onClose, onCreate }: { onClose: () => void; onCreate: (name: string) => void }) {
   const [name, setName] = useState("");
   const [desc, setDesc] = useState("");
-  const [cover, setCover] = useState<number | null>(null);
+  const [cover, setCover] = useState<string | null>(null);
   const [picker, setPicker] = useState(false);
   return (
     <>
@@ -72,7 +75,7 @@ export function CreateListModal({ onClose, onCreate }: { onClose: () => void; on
               aria-label="Add cover photo"
               onClick={() => setPicker(true)}
               className="grid h-[112px] w-[112px] place-items-center overflow-hidden rounded-full bg-[#E8D5D2] text-[#334155] transition hover:brightness-95"
-              style={cover !== null ? { background: `linear-gradient(135deg,${coverPhotos[cover][0]},${coverPhotos[cover][1]})` } : undefined}
+              style={cover !== null ? { background: cover } : undefined}
             >
               {cover === null && <ImageIcon size={44} />}
             </button>
@@ -92,7 +95,7 @@ export function CreateListModal({ onClose, onCreate }: { onClose: () => void; on
           <button onClick={() => onCreate(name.trim() || "New list")} className={solidBtn}>Create list</button>
         </div>
       </Modal>
-      {picker && <CoverPhotoModal onClose={() => setPicker(false)} onUse={(i) => { setCover(i); setPicker(false); }} />}
+      {picker && <CoverPhotoModal onClose={() => setPicker(false)} onUse={(bg) => { setCover(bg); setPicker(false); }} />}
     </>
   );
 }

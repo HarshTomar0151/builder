@@ -55,18 +55,18 @@ function PhotoBlock({ photo, google, onPick }: { photo: string; google: boolean;
 
 function UploadBox({ onPick }: { onPick: () => void }) {
   return (
-    <div className="flex flex-col items-center rounded-2xl border-[1.5px] border-dashed border-[#7DD3FC] bg-[#F8FAFC] px-4 py-5 text-center">
-      <span className="grid h-10 w-10 place-items-center rounded-full bg-[#EEF2F7] text-[#475569]">
-        <Camera size={18} />
+    <div className="flex flex-col items-center rounded-2xl border-2 border-dashed border-[#7DD3FC] bg-[#F8FAFC] p-6 text-center">
+      <span className="grid h-14 w-14 place-items-center rounded-full bg-[#EEF2F7] text-brand">
+        <Camera size={22} />
       </span>
-      <div className="mt-2 text-sm font-bold text-[#1E293B]">Add a photo of this place</div>
-      <div className="text-xs text-[#64748B]">A photo helps you recognise it fast on the map</div>
+      <div className="mt-3 text-base font-semibold text-[#0F172A]">Add a photo of this place</div>
+      <div className="mt-1.5 text-[13px] text-[#475569]">A photo helps you recognise it fast on the map</div>
       <button
         type="button"
         onClick={onPick}
-        className="mt-2.5 flex items-center gap-1.5 rounded-full bg-brand px-4 py-2 text-xs font-semibold text-white"
+        className="mt-2.5 flex h-[38px] items-center gap-1.5 rounded-full bg-brand px-5 text-[15px] font-semibold text-white shadow-[0_6px_16px_rgba(1,163,254,.3)] transition hover:bg-brand-dark"
       >
-        <Upload size={13} /> Upload photo
+        <Upload size={16} /> Upload photo
       </button>
     </div>
   );
@@ -112,7 +112,7 @@ export function AddPlaceModal({
   const canSave = name.trim().length > 0;
 
   return (
-    <Modal onClose={onClose} className="w-full max-w-[560px] rounded-3xl px-7 py-6 shadow-[0_24px_60px_rgba(15,23,41,.25)]">
+    <Modal onClose={onClose} className="w-full max-w-[560px] rounded-[20px] px-7 py-6 shadow-[0_24px_60px_rgba(15,23,41,.25)]">
       <input ref={file} type="file" accept="image/*" hidden onChange={(e) => onFile(e.target.files?.[0])} />
       <div className="flex items-start justify-between gap-4">
         <div>
@@ -156,7 +156,7 @@ export function AddPlaceModal({
           </div>
 
           {step === "type" && name.trim().length >= 2 && (
-            <div className="mt-2 overflow-hidden rounded-xl border border-[#E2E8F0] bg-white shadow-[0_2px_8px_rgba(0,0,0,.12)]">
+            <div className="mt-4 overflow-hidden rounded-[14px] border border-[#E2E8F0] bg-white shadow-[0_8px_24px_rgba(0,0,0,.08)]">
               {suggestions.map((s, i) => (
                 <button
                   key={s.id}
@@ -168,30 +168,30 @@ export function AddPlaceModal({
                     setPhoto(cafePhoto);
                     setStep("picked");
                   }}
-                  className={`flex w-full items-center gap-3 px-3 py-2.5 text-left hover:bg-[#F1F5F9] ${i === 0 ? "bg-[#F1F5F9]" : ""}`}
+                  className={`flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-[#F1F5F9] ${i === 0 ? "bg-[#F1F5F9]" : ""}`}
                 >
-                  <span className="h-10 w-10 shrink-0 rounded-lg bg-cover bg-center" style={{ backgroundImage: `url(${cafePhoto})` }} />
+                  <span className="h-11 w-11 shrink-0 rounded-lg bg-cover bg-center" style={{ backgroundImage: `url(${cafePhoto})` }} />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-semibold text-[#0F172A]">{s.name}</span>
-                    <span className="block truncate text-xs text-[#64748B]">
+                    <span className="block truncate text-[15px] font-semibold leading-[19px] text-[#0F172A]">{s.name}</span>
+                    <span className="block truncate text-[13px] leading-4 text-[#475569]">
                       {s.address} · {s.type}
                     </span>
                   </span>
-                  <span className="text-xs font-semibold text-[#16A34A]">Google</span>
+                  <span className="text-xs font-semibold leading-[15px] text-[#16A34A]">Google</span>
                 </button>
               ))}
               <button
                 type="button"
                 onClick={() => setStep("manual")}
-                className="flex w-full items-center gap-2 border-t border-[#E2E8F0] px-3 py-2.5 text-left text-xs font-semibold text-brand hover:bg-[#F8FAFC]"
+                className="flex w-full items-center gap-2 border-t border-[#E2E8F0] px-4 py-3.5 text-left text-sm font-semibold leading-[18px] text-brand hover:bg-[#F8FAFC]"
               >
-                <MapPin size={13} /> Not on Google? Add “{name}” manually
+                {/* eslint-disable-next-line @next/next/no-img-element */}<img src="/figma/places/map-pin.svg" alt="" width={16} height={16} /> Not on Google? Add &quot;{name}&quot; manually
               </button>
             </div>
           )}
         </div>
 
-        {step === "type" && <UploadBox onPick={pickPhoto} />}
+        {step === "type" && (photo ? <PhotoBlock photo={photo} google={false} onPick={pickPhoto} /> : <UploadBox onPick={pickPhoto} />)}
 
         {step !== "type" && (
           <div>

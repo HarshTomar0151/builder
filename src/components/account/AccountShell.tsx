@@ -5,7 +5,6 @@ import { useSyncExternalStore } from "react";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { account } from "@/lib/account-data";
-import { IExternal } from "./AccIcons";
 import { FBell, FBuilding, FEye, FKey, FLock, FMessage, FPlus } from "./FigmaIcons";
 
 /** Shared look of every Profile & Account screen (Figma "04 · Profile"): 1440 frame, 1100 column, body starts 24px under the 176px hero. */
@@ -73,12 +72,12 @@ export function AccountSidebar({ active, role = "Agent", unread = account.unread
       <NavRow href="/help" icon={<FMessage size={20} />} label="Help & Support" active={active === "help"} />
       <NavRow href="/account-settings" icon={<FLock size={20} />} label="Account Settings" active={active === "account"} />
       {divider}
-      <NavRow href="/my-ads" icon={<FPlus size={20} />} label="Add New Listing" dashed />
+      <NavRow href="/add-listing" icon={<FPlus size={20} />} label="Add New Listing" dashed />
       <NavRow href="/my-ads" icon={<FBuilding size={20} />} label="My Ads" active={active === "myads"} />
       <NavRow icon={<FEye size={20} />} label="Ad Boost Center" soon />
       <NavRow icon={<FKey size={20} />} label="Billing & Limits" soon />
       {divider}
-      <NavRow href="/" icon={<IExternal size={20} />} label="Logout" />
+      <NavRow href="/" icon={/* eslint-disable-next-line @next/next/no-img-element */ <img src="/figma/myads/external-link.svg" alt="" width={20} height={20} />} label="Logout" />
     </aside>
   );
 }
